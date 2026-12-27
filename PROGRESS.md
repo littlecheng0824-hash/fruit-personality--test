@@ -46,9 +46,21 @@
 - `code` 命令不在 PATH（可在 VS Code 执行 "Install 'code' command in PATH"）；`gh` 未安装；`~/.ssh` 未创建（SSH key 暂不生成，HTTPS 钥匙串凭证已够用）
 - 远程已完成首次推送，默认分支改为 `master` 并删除 `main`
 
+## 阶段进展 · 前端可玩版（2026-12-27 晚）
+
+- 已落地技术栈：React 18 + TypeScript + Vite 5 + `html-to-image`；`npm run build`（含 `tsc --noEmit`）通过
+- 题库与算法（`src/data/questions.ts`、`src/data/personalities.ts`、`src/lib/scoring.ts`）：
+  - 48 道原创题，每题聚焦一个主维度、4 个选项含 2 正 2 负；每维度 12 题，得分范围 -12 ~ +12
+  - 编码 `social*8 + cognitive*4 + judgment*2 + rhythm*1`（各维度 `score >= 0` 记 1），对应 16 型水果人格
+  - 已验证：全选高分极 → 苹果(15)、全选低分极 → 椰子(0)，随机模拟 16 型均可触达
+- 页面流程（`src/App.tsx`、`src/components/*`）：欢迎页（可填昵称）→ 答题页（进度条、上一题、选后自动跳下一题）→ 结果页（四维切片、解析、隐藏天赋、暖心彩蛋、推荐搭配、结果长图保存/分享、再测一次）
+- 视觉为临时「水果奶油」占位主题，等待用户视觉稿到位后再逐页还原；本阶段不依赖视觉稿
+- 本地预览：`npm run dev` → `http://127.0.0.1:5173`
+
 ## 当前待办
 
-1. 在 `develop` 搭建 React + TypeScript + Vite 项目骨架
-2. 设计 48 道题、四维度与 16 型人格的数据模型及匹配算法
-3. 实现前端页面与后端 API，配置 CORS，联调结果长图生成与分享
-4. 模块联调通过后合入 `master` 并 push；稳定版打 tag
+1. ~~在 `develop` 搭建 React + TypeScript + Vite 项目骨架~~（已完成）
+2. ~~设计 48 道题、四维度与 16 型人格的数据模型及匹配算法~~（已完成）
+3. 按用户视觉稿还原页面样式与交互细节
+4. 实现后端 API，配置 CORS，联调结果统计/分享等服务端能力
+5. 模块联调通过后合入 `master` 并 push；稳定版打 tag
