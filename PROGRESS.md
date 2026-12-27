@@ -43,8 +43,8 @@
 
 ### 分支策略（2026-12-27 定稿）
 - 日常只有 `master` + `develop` 两条分支，**不设 release**；线上紧急修复临时切 `hotfix/*`，用完即删
-- `develop`：日常开发分支（当前 HEAD）；未上线前的问题直接在 `develop` 修复
-- `master`：稳定主线；某个小模块在 `develop` 联调通过后即合并到 `master`，并从本地 `push` 到远程，持续迭代
+- `develop`：日常开发分支（当前 HEAD）；未上线前的问题直接在 `develop` 修复。**推送远程不限完成度**，可每天/随时 `git push` 作云端备份与跨设备同步（首次 `git push -u origin develop` 建立追踪）
+- `master`：稳定主线；某个小模块在 `develop` 联调通过后即合并到 `master`，**只有此时才推送 `master` 到远程**（`git push -u origin master`），持续迭代
 - 发版：在需要发布的 `master` 节点上打 tag（如 `v1.0.0`），`develop` 继续开发下一批功能；部署/回滚以 tag 为锚点
 - 线上 bug：从 `master`（或对应 tag）切 `hotfix/vX.Y.Z` → 修复验证 → 合回 `master`（打新 tag）**并合回 `develop`** → 删除 hotfix 分支（否则 `develop` 会带着旧 bug，下次合入 `master` 时复活）
 - 回滚：用 `git revert` 与发布 tag，禁止 `reset --hard` 强推已发布历史
