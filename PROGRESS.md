@@ -30,12 +30,15 @@
 - **可直接开工**：本地版本管理、前后端代码开发
 - **推送远程前需补凭证**（三选一）：确认钥匙串 HTTPS 凭证、配置 SSH key、或安装 `gh` 并登录
 - **SSH 密钥决策（2026-12-27）**：暂不生成。用户只做本地开发时无需密钥；到真正推送时再选最省事的授权方式（网页授权或 SSH key）。助手写入 `~/.ssh` 被权限策略拒绝，未生成任何密钥文件；用户也未在终端自行生成。
-- **用户 GitHub 账号**：`littlecheng0824-hash`（显示名 little.cheng，2026-12-13 加入，截至 2026-12-27 无公开仓库；公开主页可访问，私有仓库不可见）
+- **用户 GitHub 账号**：`littlecheng0824-hash`（显示名 little.cheng，2026-12-13 加入）
+- **远程仓库（2026-12-27 已关联）**：`https://github.com/littlecheng0824-hash/fruit-personality--test.git`（注意仓库名是双横线 `--`；公开；默认分支 `main`，仅含 Initial commit 的 `README.md`）
+- 本地已 `git remote add origin` + `git fetch origin`，并将 `origin/main` 的 README 合并进 `develop`（`1fcbeee`，无关历史合并），无冲突；**尚未首次 push**（需一次性授权）
 - **视觉稿分工**：用户已在另一个窗口处理视觉稿，本会话/后续开发会话无需等待或制作视觉稿；新会话直接以 `PROGRESS.md` 为起点接续即可
 - **当前阻塞**：无（视觉稿不由本链路负责）；远程推送需用户提供 GitHub 仓库地址并补一次性授权
 
 ### 项目背景与约定
 - 项目：水果人格测试（小项目）
+- 技术栈（来自远程 README）：**React + TypeScript + Vite**；16 型水果人格、48 道原创题目，提供个性化解析与结果分享
 - 视觉稿：由用户在独立窗口处理，不在本链路待办内
 - 下一步：前端 + 后端开发及跨域（CORS）处理
 - 开发方式：用户已确认可直接由助手开发，无需先安装 IDE
@@ -51,7 +54,7 @@
 - 回滚：用 `git revert` 与发布 tag，禁止 `reset --hard` 强推已发布历史
 
 ### 下一步待办
-1. 用户提供 GitHub 仓库地址，配置 `origin`；首次推送前补一次性授权
-2. 确定技术栈与前后端目录结构，完成题目/结果数据模型与接口设计
+1. 首次推送前补一次性授权（HTTPS PAT 存入钥匙串，或网页授权）；随后把 `develop` 与 `master` 推到远程、设置 upstream，并建议将 GitHub 默认分支从 `main` 改为 `master` 后删除 `main`
+2. 按 README 确定的 React + TypeScript + Vite 技术栈搭建前后端，完成题目/结果数据模型与 API 设计
 3. 实现前端页面与后端 API，配置 CORS
 4. 在 `develop` 开发，模块联调通过后合入 `master` 并 push；稳定版打 tag
