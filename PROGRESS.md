@@ -40,6 +40,15 @@
 - 开发方式：用户已确认可直接由助手开发，无需先安装 IDE
 - 流程约定：阶段完成后把关键结论写入本 `PROGRESS.md`，便于新会话直接读取续接
 
+### 分支策略（2026-12-27 定稿）
+- 采用「精简 Git Flow」：**不设常驻 release 分支**，日常只有 `master` + `develop` 两条分支，临时按需切 `hotfix/*`
+- `master`：稳定可上线版本，永不直接提交；每次合入后打 tag（如 `v1.0.0`）
+- `develop`：日常开发分支（当前 HEAD）；开发期 bug 直接在此修复
+- 发版：`develop` 验证通过 → `git switch master && git merge --no-ff develop && git tag -a vX.Y.Z -m "..."`
+- 线上 bug：从 `master`（或对应 tag）切 `hotfix/vX.Y.Z` → 修复验证 → 合回 `master`（打新 tag）**并**合回 `develop` → 删除 hotfix 分支
+- 回滚：用 `git revert` 与发布 tag，禁止 `reset --hard` 强推已发布历史
+- `release/*` 仅在「一边发版冻结、一边 develop 已开始下一版」时才临时切出，用完即删；本项目暂不使用
+
 ### 下一步待办
 1. 用户提供 `git user.name` 与 `user.email` 以便首次提交
 2. 确定技术栈与前后端目录结构，完成题目/结果数据模型与接口设计
