@@ -13,10 +13,11 @@
 - VS Code 已安装：`/Applications/Visual Studio Code.app`
 
 ### 尚未配置
-- `git user.name` / `user.email` 未设置 → 无法创建提交（需用户提供，勿臆造）
+- `git user.name` / `user.email`：已配置（见下「本阶段动作」）
 - `code` 命令不在 PATH（可在 VS Code 执行 "Install 'code' command in PATH"，或直接拖文件夹打开）
 - `gh` CLI 未安装
 - `~/.ssh` 不存在，未配置 SSH key
+- 远程尚未关联（`git remote -v` 为空），需用户提供 GitHub 仓库地址
 
 ### 本阶段动作
 - 已在当前工作区执行 `git init`（本地版本管理：init / 提交 / 分支 / 回滚可直接开工；系统默认分支 `main`，2026-12-27 按用户要求改名为 `master`）
@@ -29,19 +30,31 @@
 - **可直接开工**：本地版本管理、前后端代码开发
 - **推送远程前需补凭证**（三选一）：确认钥匙串 HTTPS 凭证、配置 SSH key、或安装 `gh` 并登录
 - **SSH 密钥决策（2026-12-27）**：暂不生成。用户只做本地开发时无需密钥；到真正推送时再选最省事的授权方式（网页授权或 SSH key）。助手写入 `~/.ssh` 被权限策略拒绝，未生成任何密钥文件；用户也未在终端自行生成。
-- **用户 GitHub 账号**：`littlecheng0824-hash`（显示名 little.cheng，2026-12-13 加入，截至 2026-12-27 无公开仓库；公开主页可访问，私有仓库不可见）
+- **用户 GitHub 账号**：`littlecheng0824-hash`（显示名 little.cheng，2026-12-13 加入）
+- **远程仓库（2026-12-27 已关联）**：`https://github.com/littlecheng0824-hash/fruit-personality--test.git`（注意仓库名是双横线 `--`；公开；默认分支 `main`，仅含 Initial commit 的 `README.md`）
+- 本地已 `git remote add origin` + `git fetch origin`，并将 `origin/main` 的 README 合并进 `develop`（`1fcbeee`，无关历史合并），无冲突；**尚未首次 push**（需一次性授权）
 - **视觉稿分工**：用户已在另一个窗口处理视觉稿，本会话/后续开发会话无需等待或制作视觉稿；新会话直接以 `PROGRESS.md` 为起点接续即可
-- **当前阻塞**：无（视觉稿不由本链路负责）；若需首次 git 提交，仍需用户提供 `user.name` / `user.email`
+- **当前阻塞**：无（视觉稿不由本链路负责）；远程推送需用户提供 GitHub 仓库地址并补一次性授权
 
 ### 项目背景与约定
 - 项目：水果人格测试（小项目）
+- 技术栈（来自远程 README）：**React + TypeScript + Vite**；16 型水果人格、48 道原创题目，提供个性化解析与结果分享
 - 视觉稿：由用户在独立窗口处理，不在本链路待办内
 - 下一步：前端 + 后端开发及跨域（CORS）处理
 - 开发方式：用户已确认可直接由助手开发，无需先安装 IDE
 - 流程约定：阶段完成后把关键结论写入本 `PROGRESS.md`，便于新会话直接读取续接
 
+### 分支策略（2026-12-27 定稿）
+- 可视化说明见工作区根目录 `BRANCHING_WORKFLOW.html`（分支流转图 + 规则总结 + 命令速查，可直接打开）
+- 日常只有 `master` + `develop` 两条分支，**不设 release**；线上紧急修复临时切 `hotfix/*`，用完即删
+- `develop`：日常开发分支（当前 HEAD）；未上线前的问题直接在 `develop` 修复。**推送远程不限完成度**，可每天/随时 `git push` 作云端备份与跨设备同步（首次 `git push -u origin develop` 建立追踪）
+- `master`：稳定主线；某个小模块在 `develop` 联调通过后即合并到 `master`，**只有此时才推送 `master` 到远程**（`git push -u origin master`），持续迭代
+- 发版：在需要发布的 `master` 节点上打 tag（如 `v1.0.0`），`develop` 继续开发下一批功能；部署/回滚以 tag 为锚点
+- 线上 bug：从 `master`（或对应 tag）切 `hotfix/vX.Y.Z` → 修复验证 → 合回 `master`（打新 tag）**并合回 `develop`** → 删除 hotfix 分支（否则 `develop` 会带着旧 bug，下次合入 `master` 时复活）
+- 回滚：用 `git revert` 与发布 tag，禁止 `reset --hard` 强推已发布历史
+
 ### 下一步待办
-1. 用户提供 `git user.name` 与 `user.email` 以便首次提交
-2. 确定技术栈与前后端目录结构，完成题目/结果数据模型与接口设计
+1. 首次推送前补一次性授权（HTTPS PAT 存入钥匙串，或网页授权）；随后把 `develop` 与 `master` 推到远程、设置 upstream，并建议将 GitHub 默认分支从 `main` 改为 `master` 后删除 `main`
+2. 按 README 确定的 React + TypeScript + Vite 技术栈搭建前后端，完成题目/结果数据模型与 API 设计
 3. 实现前端页面与后端 API，配置 CORS
-4. 提交首个版本；如需远程推送，先补凭证
+4. 在 `develop` 开发，模块联调通过后合入 `master` 并 push；稳定版打 tag
