@@ -19,7 +19,7 @@
 - `~/.ssh` 不存在，未配置 SSH key
 
 ### 本阶段动作
-- 已在当前工作区执行 `git init`（本地版本管理：init / 提交 / 分支 / 回滚可直接开工；默认分支 `main`）
+- 已在当前工作区执行 `git init`（本地版本管理：init / 提交 / 分支 / 回滚可直接开工；系统默认分支 `main`，2026-12-27 按用户要求改名为 `master`）
 - 已配置 git 身份（全局 + 本仓库）：`user.name = littlecheng0824-hash`、`user.email = little.cheng0824@gmail.com`
 - 添加 `.gitignore`（忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`）
 - 完成首次提交 `d9bd1af`：`chore: init repo and record environment handover`，工作区干净
