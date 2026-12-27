@@ -13,10 +13,11 @@
 - VS Code 已安装：`/Applications/Visual Studio Code.app`
 
 ### 尚未配置
-- `git user.name` / `user.email` 未设置 → 无法创建提交（需用户提供，勿臆造）
+- `git user.name` / `user.email`：已配置（见下「本阶段动作」）
 - `code` 命令不在 PATH（可在 VS Code 执行 "Install 'code' command in PATH"，或直接拖文件夹打开）
 - `gh` CLI 未安装
 - `~/.ssh` 不存在，未配置 SSH key
+- 远程尚未关联（`git remote -v` 为空），需用户提供 GitHub 仓库地址
 
 ### 本阶段动作
 - 已在当前工作区执行 `git init`（本地版本管理：init / 提交 / 分支 / 回滚可直接开工；系统默认分支 `main`，2026-12-27 按用户要求改名为 `master`）
@@ -31,7 +32,7 @@
 - **SSH 密钥决策（2026-12-27）**：暂不生成。用户只做本地开发时无需密钥；到真正推送时再选最省事的授权方式（网页授权或 SSH key）。助手写入 `~/.ssh` 被权限策略拒绝，未生成任何密钥文件；用户也未在终端自行生成。
 - **用户 GitHub 账号**：`littlecheng0824-hash`（显示名 little.cheng，2026-12-13 加入，截至 2026-12-27 无公开仓库；公开主页可访问，私有仓库不可见）
 - **视觉稿分工**：用户已在另一个窗口处理视觉稿，本会话/后续开发会话无需等待或制作视觉稿；新会话直接以 `PROGRESS.md` 为起点接续即可
-- **当前阻塞**：无（视觉稿不由本链路负责）；若需首次 git 提交，仍需用户提供 `user.name` / `user.email`
+- **当前阻塞**：无（视觉稿不由本链路负责）；远程推送需用户提供 GitHub 仓库地址并补一次性授权
 
 ### 项目背景与约定
 - 项目：水果人格测试（小项目）
@@ -41,16 +42,15 @@
 - 流程约定：阶段完成后把关键结论写入本 `PROGRESS.md`，便于新会话直接读取续接
 
 ### 分支策略（2026-12-27 定稿）
-- 采用「精简 Git Flow」：**不设常驻 release 分支**，日常只有 `master` + `develop` 两条分支，临时按需切 `hotfix/*`
-- `master`：稳定可上线版本，永不直接提交；每次合入后打 tag（如 `v1.0.0`）
-- `develop`：日常开发分支（当前 HEAD）；开发期 bug 直接在此修复
-- 发版：`develop` 验证通过 → `git switch master && git merge --no-ff develop && git tag -a vX.Y.Z -m "..."`
-- 线上 bug：从 `master`（或对应 tag）切 `hotfix/vX.Y.Z` → 修复验证 → 合回 `master`（打新 tag）**并**合回 `develop` → 删除 hotfix 分支
+- 日常只有 `master` + `develop` 两条分支，**不设 release**；线上紧急修复临时切 `hotfix/*`，用完即删
+- `develop`：日常开发分支（当前 HEAD）；未上线前的问题直接在 `develop` 修复
+- `master`：稳定主线；某个小模块在 `develop` 联调通过后即合并到 `master`，并从本地 `push` 到远程，持续迭代
+- 发版：在需要发布的 `master` 节点上打 tag（如 `v1.0.0`），`develop` 继续开发下一批功能；部署/回滚以 tag 为锚点
+- 线上 bug：从 `master`（或对应 tag）切 `hotfix/vX.Y.Z` → 修复验证 → 合回 `master`（打新 tag）**并合回 `develop`** → 删除 hotfix 分支（否则 `develop` 会带着旧 bug，下次合入 `master` 时复活）
 - 回滚：用 `git revert` 与发布 tag，禁止 `reset --hard` 强推已发布历史
-- `release/*` 仅在「一边发版冻结、一边 develop 已开始下一版」时才临时切出，用完即删；本项目暂不使用
 
 ### 下一步待办
-1. 用户提供 `git user.name` 与 `user.email` 以便首次提交
+1. 用户提供 GitHub 仓库地址，配置 `origin`；首次推送前补一次性授权
 2. 确定技术栈与前后端目录结构，完成题目/结果数据模型与接口设计
 3. 实现前端页面与后端 API，配置 CORS
-4. 提交首个版本；如需远程推送，先补凭证
+4. 在 `develop` 开发，模块联调通过后合入 `master` 并 push；稳定版打 tag
