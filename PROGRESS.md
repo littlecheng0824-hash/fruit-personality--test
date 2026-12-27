@@ -42,6 +42,7 @@
 - 流程约定：阶段完成后把关键结论写入本 `PROGRESS.md`，便于新会话直接读取续接
 
 ### 分支策略（2026-12-27 定稿）
+- 可视化说明见工作区根目录 `BRANCHING_WORKFLOW.html`（分支流转图 + 规则总结 + 命令速查，可直接打开）
 - 日常只有 `master` + `develop` 两条分支，**不设 release**；线上紧急修复临时切 `hotfix/*`，用完即删
 - `develop`：日常开发分支（当前 HEAD）；未上线前的问题直接在 `develop` 修复。**推送远程不限完成度**，可每天/随时 `git push` 作云端备份与跨设备同步（首次 `git push -u origin develop` 建立追踪）
 - `master`：稳定主线；某个小模块在 `develop` 联调通过后即合并到 `master`，**只有此时才推送 `master` 到远程**（`git push -u origin master`），持续迭代

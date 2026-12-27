@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水果人格测试 · Git 版本管理工作流</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #656d76;
+    --border: #d8dee4;
+    --blue: #2563eb;
+    --blue-bg: #eff4ff;
+    --teal: #0d9488;
+    --teal-bg: #e9f8f5;
+    --amber: #d97706;
+    --amber-bg: #fff6e6;
+    --purple: #7c3aed;
+    --purple-bg: #f4efff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --blue: #58a6ff;
+      --blue-bg: #132238;
+      --teal: #39c5b5;
+      --teal-bg: #0f2b29;
+      --amber: #e3b341;
+      --amber-bg: #2e2410;
+      --purple: #a371f7;
+      --purple-bg: #241a3a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 56px;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 24px; font-size: 13px; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;
+  }
+  .chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--muted);
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px; margin-bottom: 20px;
+  }
+  h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+  .diagram { width: 100%; height: auto; display: block; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .rule {
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    background: var(--bg);
+  }
+  .rule h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+  .rule p { margin: 0; font-size: 13px; color: var(--muted); }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; margin-right: 6px;
+  }
+  .t-blue { background: var(--blue-bg); color: var(--blue); }
+  .t-teal { background: var(--teal-bg); color: var(--teal); }
+  .t-amber { background: var(--amber-bg); color: var(--amber); }
+  .t-purple { background: var(--purple-bg); color: var(--purple); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code {
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 1px 5px; border-radius: 4px; color: var(--text);
+  }
+  .note { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>水果人格测试 · Git 版本管理工作流</h1>
+  <p class="sub">仅两条常驻分支 + 临时 hotfix，模块联调通过才进 master，发版以 tag 为锚点</p>
+
+  <div class="meta">
+    <span class="chip">仓库：<b>fruit-personality-test（待建）</b></span>
+    <span class="chip">GitHub：<b>littlecheng0824-hash</b></span>
+    <span class="chip">当前分支：<b>develop</b></span>
+    <span class="chip">远程：<b>尚未关联</b></span>
+    <span class="chip">定稿：<b>2026-12-27</b></span>
+  </div>
+
+  <div class="card">
+    <h2>分支流转图</h2>
+    <svg class="diagram" viewBox="0 0 980 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="master 与 develop 两条分支的流转与 hotfix 热修流程">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <text x="24" y="82" font-size="14" font-weight="600" fill="var(--blue)">master</text>
+      <text x="24" y="100" font-size="11" fill="var(--muted)">稳定主线</text>
+      <text x="24" y="222" font-size="14" font-weight="600" fill="var(--teal)">develop</text>
+      <text x="24" y="240" font-size="11" fill="var(--muted)">日常开发</text>
+      <text x="24" y="360" font-size="14" font-weight="600" fill="var(--amber)">hotfix</text>
+      <text x="24" y="378" font-size="11" fill="var(--muted)">临时热修</text>
+
+      <line x1="130" y1="82" x2="950" y2="82" stroke="var(--border)" stroke-width="1" stroke-dasharray="5 5"/>
+      <line x1="130" y1="222" x2="950" y2="222" stroke="var(--border)" stroke-width="1" stroke-dasharray="5 5"/>
+      <line x1="130" y1="360" x2="950" y2="360" stroke="var(--border)" stroke-width="1" stroke-dasharray="5 5"/>
+
+      <line x1="150" y1="82" x2="394" y2="82" stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <line x1="410" y1="82" x2="648" y2="82" stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <line x1="664" y1="82" x2="950" y2="82" stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+      <line x1="150" y1="222" x2="394" y2="222" stroke="var(--teal)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <line x1="410" y1="222" x2="648" y2="222" stroke="var(--teal)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <line x1="664" y1="222" x2="950" y2="222" stroke="var(--teal)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+      <line x1="400" y1="222" x2="400" y2="88" stroke="var(--blue)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <line x1="660" y1="360" x2="660" y2="88" stroke="var(--amber)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <line x1="660" y1="360" x2="660" y2="228" stroke="var(--amber)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <line x1="660" y1="360" x2="710" y2="360" stroke="var(--amber)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+      <circle cx="150" cy="82" r="7" fill="var(--blue)"/>
+      <circle cx="400" cy="82" r="7" fill="var(--blue)"/>
+      <circle cx="660" cy="82" r="7" fill="var(--blue)"/>
+      <circle cx="900" cy="82" r="7" fill="var(--blue)"/>
+
+      <circle cx="150" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="240" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="330" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="400" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="500" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="580" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="660" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="780" cy="222" r="7" fill="var(--teal)"/>
+      <circle cx="900" cy="222" r="7" fill="var(--teal)"/>
+
+      <circle cx="660" cy="360" r="7" fill="var(--amber)"/>
+      <circle cx="710" cy="360" r="7" fill="var(--amber)"/>
+
+      <rect x="376" y="42" width="104" height="24" rx="6" fill="var(--purple-bg)" stroke="var(--purple)" stroke-width="1"/>
+      <text x="428" y="58" font-size="11" font-weight="600" fill="var(--purple)" text-anchor="middle">tag v1.0.0</text>
+      <rect x="636" y="42" width="104" height="24" rx="6" fill="var(--purple-bg)" stroke="var(--purple)" stroke-width="1"/>
+      <text x="688" y="58" font-size="11" font-weight="600" fill="var(--purple)" text-anchor="middle">tag v1.0.1</text>
+
+      <text x="400" y="150" font-size="11" font-weight="600" fill="var(--blue)" text-anchor="middle">模块联调通过 → 合并并 push master</text>
+      <text x="150" y="258" font-size="11" fill="var(--muted)" text-anchor="start">随时 push 备份</text>
+      <text x="525" y="258" font-size="11" fill="var(--muted)" text-anchor="middle">继续开发下一批功能</text>
+      <text x="558" y="330" font-size="11" fill="var(--muted)" text-anchor="end">线上出问题，从 master 切出</text>
+      <text x="660" y="398" font-size="11" font-weight="600" fill="var(--amber)" text-anchor="middle">验证后合回 master + develop，删分支</text>
+      <text x="886" y="58" font-size="11" font-weight="600" fill="var(--purple)" text-anchor="middle">需要发版时打 tag</text>
+    </svg>
+    <p class="note">图中实线圆点为提交，箭头为合并方向；紫色标签是发布快照，也是部署与回滚的锚点。</p>
+  </div>
+
+  <div class="card">
+    <h2>核心规则总结</h2>
+    <div class="grid">
+      <div class="rule">
+        <h3><span class="tag t-teal">develop</span>日常开发，随时推远程</h3>
+        <p>所有功能开发和未上线前的 bug 修复都在这里；不限完成度，可每天 <code>git push</code> 作云端备份，不怕写到一半。</p>
+      </div>
+      <div class="rule">
+        <h3><span class="tag t-blue">master</span>稳定主线，联调通过才进</h3>
+        <p>某个小模块在 develop 联调通过后，合并到 master 并 <code>git push</code>；master 永不直接提交，也只在这时推远程。</p>
+      </div>
+      <div class="rule">
+        <h3><span class="tag t-purple">tag</span>发版锚点</h3>
+        <p>要对外发布时在 master 打 <code>v1.0.0</code> 这类 tag，develop 继续往下开发；部署与回滚都以 tag 为准，不设 release 分支。</p>
+      </div>
+      <div class="rule">
+        <h3><span class="tag t-amber">hotfix</span>线上紧急修复</h3>
+        <p>从 master（或对应 tag）切 <code>hotfix/v1.0.1</code> → 修复验证 → 合回 master（打新 tag）<strong>并合回 develop</strong> → 删除分支。</p>
+      </div>
+    </div>
+    <p class="note">回滚用 <code>git revert</code> 或回到发布 tag，禁止 <code>reset --hard</code> 强推已发布的 master 历史。</p>
+  </div>
+
+  <div class="card">
+    <h2>常用命令速查</h2>
+    <table>
+      <thead><tr><th style="width: 26%">场景</th><th>命令</th></tr></thead>
+      <tbody>
+        <tr><td>日常提交（在 develop）</td><td><code>git add . &amp;&amp; git commit -m "feat: ..."</code></td></tr>
+        <tr><td>随时备份 develop 到远程</td><td><code>git push</code>（首次 <code>git push -u origin develop</code>）</td></tr>
+        <tr><td>模块联调通过，合入 master</td><td><code>git switch master &amp;&amp; git merge --no-ff develop &amp;&amp; git push</code></td></tr>
+        <tr><td>发版打 tag</td><td><code>git tag -a v1.0.0 -m "v1.0.0" &amp;&amp; git push origin v1.0.0</code></td></tr>
+        <tr><td>线上 bug 热修</td><td><code>git switch -c hotfix/v1.0.1 master</code> → 修复提交 → <code>git switch master &amp;&amp; git merge --no-ff hotfix/v1.0.1 &amp;&amp; git tag -a v1.0.1 -m "v1.0.1"</code></td></tr>
+        <tr><td>热修同步回 develop</td><td><code>git switch develop &amp;&amp; git merge --no-ff hotfix/v1.0.1 &amp;&amp; git branch -d hotfix/v1.0.1</code></td></tr>
+        <tr><td>撤销某次已合入的提交</td><td><code>git revert &lt;commit&gt;</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
