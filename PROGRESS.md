@@ -83,7 +83,7 @@
 
 - 对接依据：后端工作区 `fruit-pass-api/docs/frontend-integration-staging.md`（权威方案 `backend-plan-v1.3.2.md`）；后端仓库 `https://github.com/littlecheng0824-hash/fruit-pass-api.git`。
 - 配置：`API_BASE = https://fruit-pass-api-staging.littlecheng0824.workers.dev`、`app_id = fruit_v1`、`payload.schema_version = 1`；白名单 Origin 仅 `https://localhost:5173`、`https://127.0.0.1:5173`、`https://a.example.cn`，只认精确 `https://`。
-- 本地 https：`vite.config.ts` 读取 `.certs/localhost-key.pem` + `.certs/localhost-cert.pem`（openssl 自签、SAN 含 `localhost`/`127.0.0.1`/`192.168.1.4`，`.gitignore` 已排除），`server.host = '0.0.0.0'`；`npm run dev` 同时提供 `https://localhost:5173` 与局域网 `https://192.168.1.4:5173`。证书已加入当前用户钥匙串信任列表（Chrome / curl 默认校验通过；换 IP 需重签证书并重新信任）。手机不带 `?t=` 打开 `https://192.168.1.4:5173/` 可完整体验纯前端三页；带 token 验证后端流程仍需后端把该 Origin 加入白名单，且手机需代理访问 `*.workers.dev`。
+- 本地 https：`vite.config.ts` 读取 `.certs/localhost-key.pem` + `.certs/localhost-cert.pem`（openssl 自签、SAN 含 `localhost`/`127.0.0.1`，`.gitignore` 已排除）；`npm run dev` 即启动 `https://localhost:5173`。自签证书首次访问需在浏览器点「高级 → 继续前往」；若要免警告可用 mkcert 替换同名证书。
 - 新增文件：`src/lib/api.ts`（四接口、错误码中文文案、payload v1 构造、token 读取/清地址栏、128-bit `activation_request_id`）、`src/lib/canonicalJson.ts`（与后端 V-4 逐字节一致）、`src/hooks/usePassFlow.ts`（凭证状态机）。
 - 修改文件：`src/App.tsx`、`src/components/Welcome.tsx`、`Quiz.tsx`、`Result.tsx`、`src/index.css`、`vite.config.ts`、`.gitignore`。
 - 红线落实：token 只存内存 ref，仅在 `POST /api/status`、`POST /api/activate` 的 body 出现；`/api/activate` 成功后 `history.replaceState` 清 `?t=`；前端日志/埋点无 token 明文；`credentials: 'omit'` + `cache: 'no-store'`。
