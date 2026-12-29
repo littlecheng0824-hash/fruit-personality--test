@@ -194,9 +194,11 @@ export function readTokenFromUrl(): string | null {
   return raw && raw.trim() ? raw.trim() : null;
 }
 
-/** 激活成功后清掉地址栏里的 t（红线 2） */
+/** 激活成功后仅删除地址栏里的 t，保留 sharecode 等平台参数（红线 2） */
 export function clearTokenFromUrl(): void {
-  window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  const url = new URL(window.location.href);
+  url.searchParams.delete('t');
+  window.history.replaceState(null, '', url.pathname + url.search + url.hash);
 }
 
 /** 构造严格 payload v1：仅 3 个顶层字段 + 可选 scores / tieBreak，显式列出 20 个 personality 字段 */
