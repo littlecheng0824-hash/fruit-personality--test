@@ -1,33 +1,47 @@
-import { useState } from 'react';
 import Welcome from './components/Welcome';
 import Quiz from './components/Quiz';
 import Result from './components/Result';
 import { useTestState } from './hooks/useTestState';
-
-type Stage = 'welcome' | 'quiz' | 'result';
+import { usePassFlow } from './hooks/usePassFlow';
+import { evaluateAnswers } from './lib/fruit-scoring';
 
 export default function App() {
   const state = useTestState();
-  const [stage, setStage] = useState<Stage>('welcome');
+  const flow = usePassFlow();
 
-  function handleNext() {
+  async function handleNext() {
+    if (flow.busy) return;
     if (state.currentIndex === state.total - 1) {
-      if (state.validateSubmission()) setStage('result');
+      if (!state.validateSubmission()) {
+        flow.setStage('quiz');
+        return;
+      }
+      await flow.submit(evaluateAnswers(state.answers));
     } else {
       state.next();
     }
   }
 
   function handleRestart() {
-    state.reset();
-    setStage('welcome');
+    void flow.restart().then((ok) => {
+      if (ok) state.reset();
+    });
   }
 
-  if (stage === 'welcome') {
-    return <Welcome onStart={() => setStage('quiz')} onReset={handleRestart} />;
+  if (flow.stage === 'welcome') {
+    return (
+      <Welcome
+        onStart={() => void flow.start()}
+        onReset={state.reset}
+        status={flow.linkStatus}
+        statusLoading={flow.statusLoading}
+        busy={flow.busy}
+        notice={flow.notice}
+      />
+    );
   }
 
-  if (stage === 'quiz') {
+  if (flow.stage === 'quiz') {
     return (
       <Quiz
         currentIndex={state.currentIndex}
@@ -35,18 +49,28 @@ export default function App() {
         question={state.currentQuestion}
         selectedScore={state.answers[state.currentQuestion.id]}
         missingAlert={state.missingAlert}
+        flowNotice={flow.notice}
+        busy={flow.busy}
         onSelect={(score) => state.setAnswer(state.currentQuestion.id, score)}
         onPrev={state.prev}
-        onNext={handleNext}
-        onHome={() => setStage('welcome')}
+        onNext={() => void handleNext()}
+        onHome={() => flow.setStage('welcome')}
       />
     );
   }
 
-  if (state.evaluation) {
-    return <Result evaluation={state.evaluation} onRestart={handleRestart} />;
+  if (flow.evaluation) {
+    return (
+      <Result
+        evaluation={flow.evaluation}
+        onRestart={handleRestart}
+        busy={flow.busy}
+        notice={flow.notice}
+        onDismissNotice={flow.dismissNotice}
+      />
+    );
   }
 
-  setStage('quiz');
+  flow.setStage('quiz');
   return null;
 }

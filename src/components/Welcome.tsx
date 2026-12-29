@@ -31,10 +31,24 @@ const HOME_STARS = [
 interface WelcomeProps {
   onStart: () => void;
   onReset: () => void;
+  status?: import('../lib/api').LinkStatus | null;
+  statusLoading?: boolean;
+  busy?: boolean;
+  notice?: string | null;
 }
 
-export default function Welcome({ onStart, onReset }: WelcomeProps) {
+export default function Welcome({
+  onStart,
+  onReset,
+  status,
+  statusLoading = false,
+  busy = false,
+  notice = null,
+}: WelcomeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const linkBlocked =
+    status !== null && status !== undefined && status !== 'unused' && status !== 'active';
+  const startDisabled = statusLoading || busy || linkBlocked;
 
   return (
     <DesignCanvas>
@@ -96,9 +110,19 @@ export default function Welcome({ onStart, onReset }: WelcomeProps) {
 
       <div className="abs home-cta-line home-cta-line-1">测测你的</div>
       <div className="abs home-cta-line home-cta-line-2">水果人格 →</div>
-      <button type="button" className="abs home-start-btn" onClick={onStart}>
-        开始测试 ›
+      <button
+        type="button"
+        className="abs home-start-btn"
+        disabled={startDisabled}
+        onClick={onStart}
+      >
+        {statusLoading ? '正在校验链接…' : busy ? '正在进入…' : '开始测试 ›'}
       </button>
+      {notice && (
+        <div className="abs welcome-notice" role="alert">
+          {notice}
+        </div>
+      )}
       <div className="abs home-footer">◇ 原创题型&nbsp;&nbsp;&nbsp;&nbsp;♙ 无需注册&nbsp;&nbsp;&nbsp;&nbsp;ⓘ 结果仅供娱乐</div>
 
       {menuOpen && (

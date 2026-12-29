@@ -60,6 +60,8 @@
 ## 后端定档（付费链接凭证，Workers + D1）
 
 > 另一条线的 AI 解读后端尚未设计，不要混入本版。
+>
+> **后端进度（2026-12-29，详见后端仓库 `docs/phase-report-real.md` 与 `docs/owner-runbook.md`）**：真实 Cloudflare D1 Phase 1 验证 20/20、staging 端到端 44/44 通过（V-1 关闭）；staging 已部署 `https://fruit-pass-api-staging.littlecheng0824.workers.dev`（接口以 V1.3.2 第 7 章为准：`POST /api/status`、`POST /api/activate`、`POST /api/deduct`、`GET /api/result`；下方旧「三表/GET ?t=」描述已被 V1.3.2 取代）。production 待绑定 `.cn` 域名后部署。
 
 - 业务：小红书卖链接，一单一链；支付与发货在小红书侧完成，H5 零支付节点
 - 架构：Cloudflare Workers + D1（不用 KV：写入额度低且非强一致）；免费版起步，爆量再升 $5/月（账号级升级，不加服务器）
@@ -77,8 +79,24 @@
 - **口径优先级**：以上第 61/63/64 行为 V1 历史口径（`GET /api/activate`、前端传 `session_id/q_index`、`token` 明文 PK、四接口）；V1.1 已修订为 POST 激活、服务端签发会话、token 存 SHA-256；2026-12-28 第二轮审查后以 `docs/backend-plan-v1.2.md` 为准；**第三轮审查后一律以 `docs/backend-plan-v1.3.md` 为准**（修正扣次事务先 `results` 后 `deduct_log` 的外键顺序 + `classifyDbError` 精确分类；多人共享链接每次独立激活必建独立 session + `activation_request_id` 幂等；CORS 预检与 Origin↔app 双重校验；取消 apps 缓存禁用即时生效；CLI 禁明文 `--token`；组合外键归属约束；真实前端 payload 核对并修正 rate 0–100、41 条测试），旧版保留作差异对照。
 - **明天新窗口开工入口（2026-12-29）**：私有仓库 `https://github.com/littlecheng0824-hash/fruit-pass-api.git`，本地 `/Users/apple/WorkBuddy AI/spaces/fruit-pass-api`（`develop`，凭证已在 macOS 钥匙串，push 免输）；完整方案在前端工作区 `docs/backend-plan-v1.1.md`。开工前仅需用户拍板 3 项：① 发货工具能否回报发货时刻（不能则按导入批次统一标 `delivered_at`）② 「7 天内未打开作废、打开后给 72h」是否认可 ③ `fruit_code` 用前端 16 个 `slug` 还是 `FRUIT_01–16`。
 
+## 前端接入 staging 后端（2026-12-29 晚）
+
+- 对接依据：后端工作区 `fruit-pass-api/docs/frontend-integration-staging.md`（权威方案 `backend-plan-v1.3.2.md`）；后端仓库 `https://github.com/littlecheng0824-hash/fruit-pass-api.git`。
+- 配置：`API_BASE = https://fruit-pass-api-staging.littlecheng0824.workers.dev`、`app_id = fruit_v1`、`payload.schema_version = 1`；白名单 Origin 仅 `https://localhost:5173`、`https://127.0.0.1:5173`、`https://a.example.cn`，只认精确 `https://`。
+- 本地 https：`vite.config.ts` 读取 `.certs/localhost-key.pem` + `.certs/localhost-cert.pem`（openssl 自签、SAN 含 `localhost`/`127.0.0.1`，`.gitignore` 已排除）；`npm run dev` 即启动 `https://localhost:5173`。自签证书首次访问需在浏览器点「高级 → 继续前往」；若要免警告可用 mkcert 替换同名证书。
+- 新增文件：`src/lib/api.ts`（四接口、错误码中文文案、payload v1 构造、token 读取/清地址栏、128-bit `activation_request_id`）、`src/lib/canonicalJson.ts`（与后端 V-4 逐字节一致）、`src/hooks/usePassFlow.ts`（凭证状态机）。
+- 修改文件：`src/App.tsx`、`src/components/Welcome.tsx`、`Quiz.tsx`、`Result.tsx`、`src/index.css`、`vite.config.ts`、`.gitignore`。
+- 红线落实：token 只存内存 ref，仅在 `POST /api/status`、`POST /api/activate` 的 body 出现；`/api/activate` 成功后 `history.replaceState` 清 `?t=`；前端日志/埋点无 token 明文；`credentials: 'omit'` + `cache: 'no-store'`。
+- 数据校验：16 型 `Personality` 20 字段与后端 strict schema 完全一致，长度/禁则/色值 0 错误，单条 payload 约 1.7KB；`canonicalJson` + SHA-256 4 组固定向量全部 PASS。
+- 浏览器联调（`https://localhost:5173` + staging 真实 D1，Chrome headless CDP）：
+  - status → activate → 48 题自动跳 → deduct → 结果页 → 刷新凭 `result_id` 回看 → 再测一次换新 `activation_request_id`/`session_id` → 3 次用尽提示「本链接 3 次机会已用完」，全部通过。
+  - 第 4 次激活后端返回 `410 EXPIRED`；前端查询 status 确认 `used_count >= 3` 后按用尽文案展示，且激活失败不清旧 `result_id`（刷新仍可回看）。
+  - 安全自查：20 条请求 `tokenInUrlCount=0`、`queryTCount=0`、token 仅出现在 `/api/status` 与 `/api/activate` 的 POST body、控制台无 token 明文、无 JS 异常。
+- 行为说明：无 `?t=` 时保持纯本地演示模式；激活并清地址栏后若刷新页面，内存 token 丢失，刷新结果页仍可凭 `result_id` 回看，但此时点「再测一次」会提示「请重新打开测试链接后再测一次」（需重新带 `?t=` 打开原链接才能换新 session）。
+- 待办：绑定自有 `.cn` 域名后改 `API_BASE` 并把新前端域名发后端加白名单；QA 分发与公网预览待域名就绪；题库重复（1/3/10、25/26、31/32、44/45）仍待产品决定；未提交改动尚未 push。
+
 ## 本机环境与 Git 配置（保留）
 
-- macOS；Git 2.39.2；VS Code 已装；`.gitignore` 已忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`
+- macOS；Git 2.39.2；VS Code 已装；`.gitignore` 已忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`、`.certs/`
 - `credential.helper = osxkeychain`；`code` 不在 PATH；`gh` 未安装；SSH key 未生成（HTTPS 凭证已够用）
 - 分支策略图：`BRANCHING_WORKFLOW.html`

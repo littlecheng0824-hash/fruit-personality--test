@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react';
 import DesignCanvas, { BrandHeader } from './DesignCanvas';
-import { exportCardAsPng, shareResultCard } from '../lib/exportImage';
+import { saveOrShareResultCard, shareResultCard } from '../lib/exportImage';
 import type { Evaluation } from '../types';
 
 interface ResultProps {
   evaluation: Evaluation;
   onRestart: () => void;
+  busy?: boolean;
+  notice?: string | null;
+  onDismissNotice?: () => void;
 }
 
 function splitFruitName(name: string): [string, string] {
@@ -56,10 +59,18 @@ const INFO_ROWS = [
 
 const ROW_TOPS = [563, 635, 707, 779];
 
-export default function Result({ evaluation, onRestart }: ResultProps) {
+export default function Result({
+  evaluation,
+  onRestart,
+  busy = false,
+  notice: externalNotice = null,
+  onDismissNotice,
+}: ResultProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportNotice, setExportNotice] = useState('');
+  const isBusy = busy || exportBusy;
+  const notice = externalNotice || exportNotice;
   const { main } = evaluation;
 
   const [titleLine1, titleLine2] = splitFruitName(main.fruitName);
@@ -68,30 +79,30 @@ export default function Result({ evaluation, onRestart }: ResultProps) {
   const shareText = `我是「${main.fruitName}」· ${main.name}！你是哪一颗水果？`;
 
   async function handleSave() {
-    if (!canvasRef.current || busy) return;
-    setBusy(true);
-    setNotice('');
+    if (!canvasRef.current || isBusy) return;
+    setExportBusy(true);
+    setExportNotice('正在生成长图…');
     try {
-      await exportCardAsPng(canvasRef.current, filename);
-      setNotice('长图已保存～');
+      const outcome = await saveOrShareResultCard(canvasRef.current, filename, shareText);
+      setExportNotice(outcome === 'shared' ? '已调起分享，可选保存图片～' : '长图已保存～');
     } catch {
-      setNotice('生成长图失败，可以截图保存');
+      setExportNotice('生成长图失败，可以截图保存');
     } finally {
-      setBusy(false);
+      setExportBusy(false);
     }
   }
 
   async function handleShare() {
-    if (!canvasRef.current || busy) return;
-    setBusy(true);
-    setNotice('');
+    if (!canvasRef.current || isBusy) return;
+    setExportBusy(true);
+    setExportNotice('正在生成长图…');
     try {
       const outcome = await shareResultCard(canvasRef.current, filename, shareText);
-      setNotice(outcome === 'shared' ? '已调起分享～' : '长图已保存，可直接分享');
+      setExportNotice(outcome === 'shared' ? '已调起分享～' : '长图已保存，可直接分享');
     } catch {
-      setNotice('分享中断了，可直接保存长图');
+      setExportNotice('分享中断了，可直接保存长图');
     } finally {
-      setBusy(false);
+      setExportBusy(false);
     }
   }
 
@@ -102,7 +113,7 @@ export default function Result({ evaluation, onRestart }: ResultProps) {
         type="button"
         className="header-btn header-share"
         aria-label="分享结果"
-        disabled={busy}
+        disabled={isBusy}
         onClick={handleShare}
       >
         ↥
@@ -162,22 +173,27 @@ export default function Result({ evaluation, onRestart }: ResultProps) {
       <button
         type="button"
         className="result-action-btn result-save-btn"
-        disabled={busy}
+        disabled={isBusy}
         onClick={handleSave}
       >
-        {busy ? '生成中…' : '↓ 保存分享图'}
+        ↓ 保存分享图
       </button>
       <button
         type="button"
         className="result-action-btn result-restart-btn"
-        disabled={busy}
+        disabled={isBusy}
         onClick={onRestart}
       >
-        ⟳ 再测一次
+        {busy && !exportBusy ? '正在重新激活…' : '⟳ 再测一次'}
       </button>
 
       {notice && (
-        <div className="abs toast" role="status" style={{ top: 1082, padding: '8px 14px', fontSize: 12 }}>
+        <div
+          className="abs toast"
+          role="status"
+          style={{ top: 1082, padding: '8px 14px', fontSize: 12, zIndex: 25 }}
+          onClick={onDismissNotice}
+        >
           {notice}
         </div>
       )}
