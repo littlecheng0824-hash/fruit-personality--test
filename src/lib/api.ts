@@ -103,7 +103,7 @@ const ERROR_COPY: Record<string, string> = {
   UNSUPPORTED_MEDIA_TYPE: '请求格式有误，请稍后重试',
   RATE_LIMITED: '请求太频繁，请稍后再试',
   INTERNAL_ERROR: '服务暂时异常，请稍后重试',
-  NETWORK_ERROR: '网络异常，请检查网络后重试',
+  NETWORK_ERROR: '连接服务超时，请确认网络代理已开启后重试',
 };
 
 export class ApiError extends Error {
@@ -118,7 +118,11 @@ export class ApiError extends Error {
 }
 
 /** 统一请求：token 只出现在 POST body，绝不进入 URL；不带 Cookie、不缓存 */
+const REQUEST_TIMEOUT_MS = 12000;
+
 async function request<T>(path: string, method: 'GET' | 'POST', body?: Record<string, unknown>): Promise<T> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
@@ -127,9 +131,12 @@ async function request<T>(path: string, method: 'GET' | 'POST', body?: Record<st
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: 'omit',
       cache: 'no-store',
+      signal: controller.signal,
     });
   } catch {
     throw new ApiError('NETWORK_ERROR', 0);
+  } finally {
+    window.clearTimeout(timer);
   }
 
   let data: unknown = null;
