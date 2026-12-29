@@ -95,6 +95,14 @@
 - 行为说明：无 `?t=` 时保持纯本地演示模式；激活并清地址栏后若刷新页面，内存 token 丢失，刷新结果页仍可凭 `result_id` 回看，但此时点「再测一次」会提示「请重新打开测试链接后再测一次」（需重新带 `?t=` 打开原链接才能换新 session）。
 - 待办：绑定自有 `.cn` 域名后改 `API_BASE` 并把新前端域名发后端加白名单；QA 分发与公网预览待域名就绪；题库重复（1/3/10、25/26、31/32、44/45）仍待产品决定；未提交改动尚未 push。
 
+### 公网分享链接（2026-12-29 晚，已发布并加白名单）
+
+- 已用「发布为应用」把 `dist/` 发布为公网静态站点：`https://wbapp-0bma1bycjqiu78v3d3yy8r.app.workbuddy.cc/?sharecode=PQF2CUO6JH`（不连同一 WiFi 也可访问；`?sharecode=` 是平台访问凭证，缺了会 403）。
+- 已通过后端 CLI `apps:origins --app-id fruit_v1 --add <该 Origin> --target staging` 将其加入白名单；CORS 预检实测 `204` + `Access-Control-Allow-Origin` 正确。
+- 修复 `clearTokenFromUrl()`：只删 `t` 参数、保留 `sharecode` 等其他 query（否则激活后刷新会 403）；提交 `032a093`。
+- 浏览器实测公网链接完整流程：status → activate（地址栏仅删 `t`、保留 `sharecode`）→ 48 题 → deduct → 结果页 → 刷新凭 `result_id` 回看；token 仅在 POST body、控制台无明文。
+- 剩余网络限制：staging API 仍为 `*.workers.dev`（大陆直连不通），手机端需代理才能跑 token 流程；明天绑自有 `.cn` 域名后把 `API_BASE` 切过去即可全端直连。测试 token 批次 `fe-demo1` 已重置回未使用。
+
 ## 本机环境与 Git 配置（保留）
 
 - macOS；Git 2.39.2；VS Code 已装；`.gitignore` 已忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`、`.certs/`
