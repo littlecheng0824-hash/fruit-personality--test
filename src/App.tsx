@@ -1,42 +1,52 @@
-import { useMemo, useState } from 'react'
-import Welcome from './components/Welcome'
-import Quiz from './components/Quiz'
-import Result from './components/Result'
-import { evaluateAnswers } from './lib/scoring'
-import type { Answers } from './types'
+import { useState } from 'react';
+import Welcome from './components/Welcome';
+import Quiz from './components/Quiz';
+import Result from './components/Result';
+import { useTestState } from './hooks/useTestState';
 
-type Stage = 'welcome' | 'quiz' | 'result'
+type Stage = 'welcome' | 'quiz' | 'result';
 
 export default function App() {
-  const [stage, setStage] = useState<Stage>('welcome')
-  const [answers, setAnswers] = useState<Answers>({})
-  const [nickname, setNickname] = useState('')
-  const evaluation = useMemo(() => evaluateAnswers(answers), [answers])
+  const state = useTestState();
+  const [stage, setStage] = useState<Stage>('welcome');
 
-  function handleStart(name: string) {
-    setNickname(name)
-    setStage('quiz')
-  }
-
-  function handleAnswer(questionId: number, optionIndex: number) {
-    setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }))
+  function handleNext() {
+    if (state.currentIndex === state.total - 1) {
+      if (state.validateSubmission()) setStage('result');
+    } else {
+      state.next();
+    }
   }
 
   function handleRestart() {
-    setAnswers({})
-    setStage('welcome')
+    state.reset();
+    setStage('welcome');
   }
 
-  if (stage === 'welcome') return <Welcome onStart={handleStart} />
+  if (stage === 'welcome') {
+    return <Welcome onStart={() => setStage('quiz')} onReset={handleRestart} />;
+  }
+
   if (stage === 'quiz') {
     return (
       <Quiz
-        answers={answers}
-        onAnswer={handleAnswer}
-        onBack={() => setStage('welcome')}
-        onFinish={() => setStage('result')}
+        currentIndex={state.currentIndex}
+        total={state.total}
+        question={state.currentQuestion}
+        selectedScore={state.answers[state.currentQuestion.id]}
+        missingAlert={state.missingAlert}
+        onSelect={(score) => state.setAnswer(state.currentQuestion.id, score)}
+        onPrev={state.prev}
+        onNext={handleNext}
+        onHome={() => setStage('welcome')}
       />
-    )
+    );
   }
-  return <Result evaluation={evaluation} nickname={nickname} onRestart={handleRestart} />
+
+  if (state.evaluation) {
+    return <Result evaluation={state.evaluation} onRestart={handleRestart} />;
+  }
+
+  setStage('quiz');
+  return null;
 }

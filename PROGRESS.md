@@ -1,66 +1,84 @@
-# 项目进度 · 水果人格测试
+# 项目进度 · 水果人格测试（最终定档交接）
 
-> 跨会话交接文件：每完成一个阶段写入关键结论，新会话先读本文件与 `BRANCHING_WORKFLOW.html` 即可直接续接。
+> **后端新窗口（2026-12-28 起）先读**：本文件「后端定档」+ **`docs/backend-plan-v1.3.2.md`（最新权威方案，覆盖 V1.3.1/V1.3/V1.2/V1.1；R-1 幂等恢复优先 / R-2 发货工具边界）**，旧版保留作差异对照；代码在独立私有仓库 `https://github.com/littlecheng0824-hash/fruit-pass-api.git`（本地 `/Users/apple/WorkBuddy AI/spaces/fruit-pass-api`，`docs/backend-plan-v1.3.2.md` 已同步副本）。后端本地开发已完成（commit `f446ffd` 已推 `develop`）：Worker + 迁移 + CLI + 单元测试 45/45 + 本地集成 46/46，详见后端仓库 `docs/phase-report-local.md`；**真实 Cloudflare D1 / staging 待验证（V-1、T44 等），等用户申请 Worker 账号后填 `database_id` 再跑**。
+> 前端新窗口仍读本文件 + `docs/placement-preview.html`。
 
-## 新会话快速接手（2026-12-27）
+## 最终定档结论（2026-12-27）
 
-| 项 | 值 |
+| 项 | 定稿 |
 |---|---|
-| 本地工作区 | `/Users/apple/WorkBuddy AI/spaces/2026_12_27_16-27-05` |
-| GitHub 仓库 | `https://github.com/littlecheng0824-hash/fruit-personality--test.git`（注意双横线 `--`；**公开**） |
-| GitHub 主页 | `https://github.com/littlecheng0824-hash/fruit-personality--test` |
-| 账号 / 身份 | `littlecheng0824-hash` / `little.cheng0824@gmail.com`（全局 + 本仓库已配置） |
-| 默认分支 / 远程分支 | `master`（默认）+ `develop`；远程 `main` 已删除 |
-| 当前工作分支 | `develop`，已追踪 `origin/develop`；工作区干净 |
-| 推送凭证 | HTTPS PAT 已存入 macOS 钥匙串（`osxkeychain`），`git push` 免输 |
-| 工作流图 | 工作区根目录 `BRANCHING_WORKFLOW.html`（已打开过，可直接查看） |
-| 产品与技术栈 | React + TypeScript + Vite；48 题、四维度、16 型水果人格、结果长图 |
-| 视觉稿 | 由用户在独立窗口处理，本链路不负责视觉稿，也不等待 |
-| 仓库可见性决策 | 先公开；若以后需要私有，用户在会话中提出再切双仓库方案 |
+| 产品 | 水果人格测试；48 题、四维度、16 型水果人格、算分与结果分享长图 |
+| 技术栈 | React + TypeScript + Vite；**本版纯前端**，后端 API / CORS 暂缓（第 4 条未拍板） |
+| 新增硬要求 | **移动端定稿 + 响应式**：以 375×1140 为基准，不同手机宽度等比自适应、不失真、不横向溢出、适配安全区 |
+| 工作区 | `/Users/apple/WorkBuddy AI/spaces/2026_12_27_16-27-05`，分支 `develop` |
+| 仓库 | `https://github.com/littlecheng0824-hash/fruit-personality--test`（公开），常驻 `master` + `develop` |
+| Git 身份 | `littlecheng0824-hash` / `little.cheng0824@gmail.com`；HTTPS PAT 已存钥匙串，push 免输 |
+| 版本流程 | develop 随时 push；模块联调通过后合 master 并打 tag；线上 hotfix/* 用完即删；回滚用 revert |
 
-**新窗口第一件事**：确认当前分支为 `develop`（`git status`），然后直接开始 React + TypeScript + Vite 项目搭建与业务开发。
+## 定档资料与权威口径
 
-## 版本管理工作流（2026-12-27 定稿）
+1. **需求与题库 V3.0**：`docs/水果型人格测试_原始资料.md`（1488 行）。48 题，五级正向选项 5→1；V2.0 作废。
+2. **16 型全量合并表（人格/水果/性格权威来源）**：`/Users/apple/Downloads/16型水果人格资料合并表.xlsx`
+   - 字段：人格名称、水果昵称、水果人设、专属口头禅、代码编号/副标题、核心性格、心理动机、日常行为表现、内在冲突、优势特质、潜在弱点、关系风格、记忆总结
+   - `暖心彩蛋标题/内容` 16 行全空 → **保留字段与占位，内容留空，不自行编写**
+   - 专属口头禅以此表为准（与 `03_result` SVG 一致），角色总图上的旧口头禅作废
+3. **三张官方匹配表（核心 3 / 辅助 3 / 综合 5）**：已在对话中给出，FRUIT_01–16 每型 11 题；逐条校验 0 冲突（核心来自 3 个不同维度，辅助全部来自轮空第 4 维度，综合不与本型核心/辅助重复，同型无重复）。**必须原样写入 `src/data/scoring-matrix.ts`**（当前该文件是自动生成的占位矩阵，禁止使用）。
+4. **算分与判定**：`S = C×50% + A×30% + G×20%`；核心分母 15、辅助分母 15、综合分母 25；内部保留 4 位小数、展示 1 位小数；平分按 最终分 → 核心 → 辅助 → 综合 → **固定优先级 `FRUIT_01 → FRUIT_16`**；只输出一个主人格，不随机。
+5. **结果页字段映射**（表字段 ≠ 页面文案，需附「表字段 → 页面展示」对照说明）：
+   - 优势特质 → 关键词｜日常行为表现 → 行为画像｜内在冲突 → 性格共鸣｜记忆总结 → 底部金句｜专属口头禅 → 口头禅
+   - 暖心彩蛋 → 留空占位
+   - 结果页 SVG 上的「行动派特征 / 你身上的反差 / 给自己的小提醒 / 暖心彩蛋 / 底部金句」仅为视觉示例，文案不采信
+6. **视觉定稿**：`assets/final-design/`
+   - 纯净底版：`01_home.svg` / `02_quiz.svg` / `03_result.svg`（0 张内嵌水果，含虚线占位框与「替换水果素材」标注，开发时隐藏占位组 `07-fruit-characters`）
+   - `_full.svg` 与 `*_3x.png` 内嵌了示例水果，**不可作为叠加底版**
+   - 色值：`#FFF9F0` 暖米底、`#7350C8` 柔雾紫、`#FFD84F` 奶油黄、`#29243D` 正文；字体栈 `PingFang SC` 等
+   - 尺寸与水果坐标：`design-spec.xlsx`（375×1140 CSS px，左上角原点）
+   - **首页 9 只对位（已定稿，见 `docs/placement-preview.html`）**：中央＝带刺榴莲；右上＝甜软香蕉；左＝跃跃欲试牛油果；左上＝脑洞分叉佛手柑＋4 颗小星星；中左上＝快闪酸甜草莓；左下＝野生树莓；下中＝单飞荔枝（稍下移）；右下＝皱皮甜心百香果；右中＝自我催熟青芒（补位衔接香蕉与百香果）
+   - 答题页 2 只：题干右下＝快闪酸甜草莓，底部左下＝跃跃欲试牛油果（先按视觉稿固定；「每题随机轮换」未最终确认）
+   - 结果页 2 只：主视觉与底部装饰均＝本次测出的主人格
+7. **角色素材**：`public/characters/` 16 张 768px 透明底、`public/avatars/` 16 张 320px 头像；1536px 原图在 `/Users/apple/Doubao/chats/2026-12-20/new-chat/水果人格IP/2026-12-20/`
 
-- 常驻分支只有 `master` + `develop`，**不设 release**；线上紧急修复临时切 `hotfix/*`，用完即删
-- `develop`：日常开发；未上线前的问题直接在此修复；**随时/每天 `git push`**，不限完成度（云端备份）
-- `master`：稳定主线；某个模块在 `develop` 联调通过后合入 `master` 并 `git push`
-- 发版：在稳定的 `master` 节点打 tag（如 `v1.0.0`），`develop` 继续开发；部署与回滚以 tag 为锚点
-- 线上 bug：从 `master`（或对应 tag）切 `hotfix/vX.Y.Z` → 修复验证 → 合回 `master`（打新 tag）**并合回 `develop`** → 删除 hotfix 分支
-- 回滚：用 `git revert` 与发布 tag，禁止 `reset --hard` 强推已发布的 `master` 历史
-- 常用命令见 `BRANCHING_WORKFLOW.html` 底部速查表
+## 前端还原进度（2026-12-27 深夜）
 
-## 项目背景与约定
+- 已按定档资料完成三页 UI 还原并替换旧猜测版 UI：`src/components/DesignCanvas.tsx`（375×1140 等比缩放容器 + 官方 SVG 背景/装饰层 + 安全区适配）、`Welcome.tsx`（首页 9 只对位）、`Quiz.tsx`（五级选项 + 进度条 + 2 只水果）、`Result.tsx`（动态主人格 + 字段映射 + 分享长图）、`src/App.tsx` 接入 `useTestState`。
+- 数据校正：`src/data/personalities.ts` 16 条专属口头禅改为官方合并表口径，暖心彩蛋 16 条清空为占位；删除旧 `src/lib/scoring.ts`。
+- 响应式实现：`<ResizeObserver>` 计算 `scale = min(可用宽度 / 375, 1)`，桌面端居中上限 1 倍；320/375/414/1280 宽实测 `scrollWidth === innerWidth`，画布等比缩放无失真，角色图 `object-fit: contain`。
+- 实机验证：Chrome 无头 + CDP 多宽度截图对照，答题选中/上下题/漏答校验/结果计算均通过；`npm run build` 通过。
+- 假设说明：答题页进度条按真实题号 `(currentIndex+1)/48` 填充（Q1 为 6.9px），未采用 SVG 中示意性的 58px；结果页上/下紫色胶囊分别承载 `corePersonality` 与 `piercingSummary`，四行信息为「关键词 / 行为画像 / 性格共鸣 / 暖心彩蛋（留空）」。
 
-- 产品定义（README 定稿）：48 道原创趣味题，四维度「人际与边界 / 思维与认知 / 内在判断 / 行动与节奏」，匹配 16 种水果人格；含个性化人格解析与暖心彩蛋、专属人格结果长图（支持保存与分享）
-- 技术栈：**React + TypeScript + Vite**；下一步还包括后端 API 与跨域（CORS）处理
-- 开发方式：用户已确认可直接由助手开发，无需先安装 IDE
-- 流程约定：阶段完成后把关键结论写入本 `PROGRESS.md`
+## 首页封面改版定稿（2026-12-29）
 
-## 本机环境与已完成的配置
+- 用户确认放弃原「9 只小散点」排布，改为 **6 只大尺寸呼吸感群像**（保留 375×1140 基准与正式版舒展版式：标题 48px / 130、副标题 18px / 202、CTA 738–772、开始按钮 835、页脚 952）。角色组合＝红毛丹、香蕉、牛油果、榴莲、**佛手柑**、树莓；左下角色由山竹换成佛手柑并按同样内收幅度（右移 40、下移 6）定在 `left:23, top:537, 185×185`，避免遮挡牛油果；另有淡粉圆与浅绿圆点软装饰。
+- 已同步 `src/components/Welcome.tsx`（6 只坐标 + zIndex + 星芒）与 `src/index.css`（两个装饰色块），`npm run build` 通过；正式构建首页 375 宽截图与提案哈希完全一致（`11a1fa69…d157`）。
+- 尚未决定：手机端是否放开 1 倍等比铺满；行为画像是否展示全部 4 条（目前前 2 条）。
 
-- macOS；Git 2.39.2 (Apple Git-143)；VS Code 已安装 `/Applications/Visual Studio Code.app`
-- `credential.helper = osxkeychain`（系统级 `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`）
-- `git user.name = littlecheng0824-hash`、`user.email = little.cheng0824@gmail.com`（全局 + 本仓库）
-- `.gitignore` 已忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`
-- `code` 命令不在 PATH（可在 VS Code 执行 "Install 'code' command in PATH"）；`gh` 未安装；`~/.ssh` 未创建（SSH key 暂不生成，HTTPS 钥匙串凭证已够用）
-- 远程已完成首次推送，默认分支改为 `master` 并删除 `main`
+## 开工前必做（工作区状态）
 
-## 阶段进展 · 前端可玩版（2026-12-27 晚）
+- 「OpenAI 前端开发规则」已补发（https://learn.chatgpt.com/docs/use-cases/frontend-designs）：以截图/设计说明为唯一事实来源，翻译到仓库现有设计系统与组件模式，桌面 + 移动响应式，用 Playwright 在真实浏览器多断点对照参考图迭代验证。与上述「375×1140 基准、等比自适应、不失真不横向溢出、适配安全区」的移动端硬要求同时生效。
+- 流程约定：阶段完成后更新本 `PROGRESS.md`
 
-- 已落地技术栈：React 18 + TypeScript + Vite 5 + `html-to-image`；`npm run build`（含 `tsc --noEmit`）通过
-- 题库与算法（`src/data/questions.ts`、`src/data/personalities.ts`、`src/lib/scoring.ts`）：
-  - 48 道原创题，每题聚焦一个主维度、4 个选项含 2 正 2 负；每维度 12 题，得分范围 -12 ~ +12
-  - 编码 `social*8 + cognitive*4 + judgment*2 + rhythm*1`（各维度 `score >= 0` 记 1），对应 16 型水果人格
-  - 已验证：全选高分极 → 苹果(15)、全选低分极 → 椰子(0)，随机模拟 16 型均可触达
-- 页面流程（`src/App.tsx`、`src/components/*`）：欢迎页（可填昵称）→ 答题页（进度条、上一题、选后自动跳下一题）→ 结果页（四维切片、解析、隐藏天赋、暖心彩蛋、推荐搭配、结果长图保存/分享、再测一次）
-- 视觉为临时「水果奶油」占位主题，等待用户视觉稿到位后再逐页还原；本阶段不依赖视觉稿
-- 本地预览：`npm run dev` → `http://127.0.0.1:5173`
+## 后端定档（付费链接凭证，Workers + D1）
 
-## 当前待办
+> 另一条线的 AI 解读后端尚未设计，不要混入本版。
 
-1. ~~在 `develop` 搭建 React + TypeScript + Vite 项目骨架~~（已完成）
-2. ~~设计 48 道题、四维度与 16 型人格的数据模型及匹配算法~~（已完成）
-3. 按用户视觉稿还原页面样式与交互细节
-4. 实现后端 API，配置 CORS，联调结果统计/分享等服务端能力
-5. 模块联调通过后合入 `master` 并 push；稳定版打 tag
+- 业务：小红书卖链接，一单一链；支付与发货在小红书侧完成，H5 零支付节点
+- 架构：Cloudflare Workers + D1（不用 KV：写入额度低且非强一致）；免费版起步，爆量再升 $5/月（账号级升级，不加服务器）
+- 状态机：`unused` →首次打开→ `active`（服务端记 `first_open_at`，计 72h）→ 提交最后一题出结果扣 1 次（最多 3 次）→ 超时或用尽 `expired`；发货后 7 天未打开自动作废；回看已生成结果不扣次
+- 扣次口径：打开/中途退出/回看不扣；提交最后一题进结果页扣 1；「再测一次」重新出结果扣 1；计时只信服务端
+- 后端权威口径（用户 2026-12-28 确认）：`first_open_at`、已用次数、72h/7 天是否过期全部由服务端写入与判定，前端不传次数或时间；`/api/deduct` 在服务端事务内做条件更新（`status='active'` 且 `used_count<3`）并结合 `deduct_log` 唯一键防并发连点，前端传入的 `session_id`/`q_index` 仅作幂等键，不作计数依据
+- 职责边界与算分归属（用户 2026-12-28 确认）：后端只管额度与时效（激活、计时、扣次、幂等），不解释结果、不记录页面停留等行为；算分由前端完成，扣次成功时前端把结果 `payload_json` + `fruit_code` 上报，后端同事务写入 `results` 并返回 `result_id`，供链接过期后凭 `result_id` 回看。同一链接不绑人，3 次额度与 72h 由拿到链接的人共享、先到先得；仅剩 1 次并发提交时，按 D1 事务执行顺序先到者成功、后到者返回次数用尽
+- 三表：`tokens(token PK, order_id, created_at, first_open_at, used_count, status)`、`results(result_id PK, token, fruit_code, payload_json, created_at)`、`deduct_log(token, session_id, q_index, UNIQUE(token, session_id, q_index))` 幂等防连点；结果独立存储，链接过期后凭 `result_id` 仍可回看
+- 四接口：`GET /api/activate?t=`、`POST /api/deduct`、`GET /api/result?result_id=`、`GET /api/status?t=`；Cron 每天清理过期 token
+- 卡密池：预生成 200 个随机 token（`unused`）导入小红书自动发货工具；**一单一链已确认（2026-12-28）：每个订单发一条独立链接，订单之间不重叠**，无需发货工具额外做「独享卡密」保证
+- 代码位置（2026-12-28 改定）：**后端单独新建一个 Git 仓库**，不放前端仓库的 `worker/`；`tokens`/接口从第一天带 `app_id` 通用化——同一测试卖多条链接只发不同 token，以后新增测试项目只需新增 `app_id`（及对应 CORS 白名单域名），后端不改代码。前端仓库只保留前端，通过 API 调用共用后端。**已立项（2026-12-28）**：私有仓库 `https://github.com/littlecheng0824-hash/fruit-pass-api.git`，本地目录 `/Users/apple/WorkBuddy AI/spaces/fruit-pass-api`，仅 `master` + `develop`（默认 `master`），初始提交 `a344ad7`（`.gitignore` 已排除明文卡密导出文件 `tokens-export-*.txt`）
+- 域名：在阿里云/腾讯云买 `.cn`（~¥38–42/年，需实名），把 NS 托管到 Cloudflare 再绑自定义域名；`*.workers.dev` 中国大陆常打不开，卖链接必须绑自有域名
+- 开工前待确认：~~① 独享卡密~~（已确认一单一链，关闭）、~~② `/api/deduct` 字段与算分归属~~（已确认前端算分、后端只存结果，关闭）；~~③ 发链/查账管理页~~（V1 不做，仅附本地 CLI）
+- **V1.1 方案评审稿（2026-12-28，待审查、暂未写后端代码）**：`docs/backend-plan-v1.1.md`（V1 原稿保留作差异对照）。关键修订：POST 激活（GET 只读）、`delivered_at` + `batch_id` 与批量标记发货、服务端签发 `session_id` 作幂等键 + `payload_hash` 一致性校验、D1 `batch()` 条件更新 + `changes()` 守卫的原子扣次 SQL/TS、token 仅存 SHA-256 摘要与防泄露、16 型 `fruit_code` 与 payload 校验、app_id 库内归属、实时过期判定、本地 CLI 应急管理、15 条安全测试与 10 阶段任务拆分。文档第 0 节列 6 处 D1 能力/口径冲突及替代方案，第 9 节列 D1–D8 待拍板项（含 `fruit_code` 用 slug 还是 FRUIT_01–16、`delivered_at` 标记口径）。
+- **口径优先级**：以上第 61/63/64 行为 V1 历史口径（`GET /api/activate`、前端传 `session_id/q_index`、`token` 明文 PK、四接口）；V1.1 已修订为 POST 激活、服务端签发会话、token 存 SHA-256；2026-12-28 第二轮审查后以 `docs/backend-plan-v1.2.md` 为准；**第三轮审查后一律以 `docs/backend-plan-v1.3.md` 为准**（修正扣次事务先 `results` 后 `deduct_log` 的外键顺序 + `classifyDbError` 精确分类；多人共享链接每次独立激活必建独立 session + `activation_request_id` 幂等；CORS 预检与 Origin↔app 双重校验；取消 apps 缓存禁用即时生效；CLI 禁明文 `--token`；组合外键归属约束；真实前端 payload 核对并修正 rate 0–100、41 条测试），旧版保留作差异对照。
+- **明天新窗口开工入口（2026-12-29）**：私有仓库 `https://github.com/littlecheng0824-hash/fruit-pass-api.git`，本地 `/Users/apple/WorkBuddy AI/spaces/fruit-pass-api`（`develop`，凭证已在 macOS 钥匙串，push 免输）；完整方案在前端工作区 `docs/backend-plan-v1.1.md`。开工前仅需用户拍板 3 项：① 发货工具能否回报发货时刻（不能则按导入批次统一标 `delivered_at`）② 「7 天内未打开作废、打开后给 72h」是否认可 ③ `fruit_code` 用前端 16 个 `slug` 还是 `FRUIT_01–16`。
+
+## 本机环境与 Git 配置（保留）
+
+- macOS；Git 2.39.2；VS Code 已装；`.gitignore` 已忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`
+- `credential.helper = osxkeychain`；`code` 不在 PATH；`gh` 未安装；SSH key 未生成（HTTPS 凭证已够用）
+- 分支策略图：`BRANCHING_WORKFLOW.html`

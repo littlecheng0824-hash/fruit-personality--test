@@ -1,95 +1,106 @@
-import { useEffect, useState } from 'react'
-import { QUESTIONS } from '../data/questions'
-import type { Answers } from '../types'
+import DesignCanvas, { BrandHeader } from './DesignCanvas';
+import { OPTIONS, type Question } from '../data/questions';
+import type { Answers } from '../types';
+
+const OPTION_COLORS = ['#FFE27B', '#F6C2AE', '#D9EAAE', '#E8C8F2', '#CDE4F8'];
+const OPTION_TOPS = [405, 478, 551, 624, 697];
 
 interface QuizProps {
-  answers: Answers
-  onAnswer: (questionId: number, optionIndex: number) => void
-  onBack: () => void
-  onFinish: () => void
+  currentIndex: number;
+  total: number;
+  question: Question;
+  selectedScore: Answers[number] | undefined;
+  missingAlert: string | null;
+  onSelect: (score: Answers[number]) => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onHome: () => void;
 }
 
-export default function Quiz({ answers, onAnswer, onBack, onFinish }: QuizProps) {
-  const [current, setCurrent] = useState(() => {
-    const firstUnanswered = QUESTIONS.findIndex((question) => answers[question.id] === undefined)
-    return firstUnanswered === -1 ? QUESTIONS.length - 1 : firstUnanswered
-  })
-  const [selected, setSelected] = useState<number | undefined>(() => answers[QUESTIONS[current].id])
-  const [locked, setLocked] = useState(false)
-
-  const question = QUESTIONS[current]
-  const progress = Math.round((Object.keys(answers).length / QUESTIONS.length) * 100)
-
-  useEffect(() => {
-    setSelected(answers[question.id])
-    setLocked(false)
-    // 仅在切题时同步已选答案，避免答题后 answers 更新提前解锁
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, question.id])
-
-  function handleSelect(index: number) {
-    if (locked) return
-    setSelected(index)
-    setLocked(true)
-    onAnswer(question.id, index)
-    window.setTimeout(() => {
-      if (current === QUESTIONS.length - 1) {
-        onFinish()
-      } else {
-        setCurrent((prev) => prev + 1)
-      }
-    }, 240)
-  }
-
-  function handlePrev() {
-    if (locked) return
-    if (current === 0) {
-      onBack()
-    } else {
-      setCurrent((prev) => prev - 1)
-    }
-  }
+export default function Quiz({
+  currentIndex,
+  total,
+  question,
+  selectedScore,
+  missingAlert,
+  onSelect,
+  onPrev,
+  onNext,
+  onHome,
+}: QuizProps) {
+  const isLast = currentIndex === total - 1;
+  const progressWidth = ((currentIndex + 1) / total) * 331;
 
   return (
-    <main className="page quiz">
-      <div className="quiz-shell">
-        <header className="quiz-header">
-          <button className="text-btn" type="button" onClick={handlePrev} disabled={locked}>
-            ← 上一题
-          </button>
-          <div className="quiz-counter">
-            <span className="counter-now">{String(current + 1).padStart(2, '0')}</span>
-            <span className="counter-sep">/</span>
-            <span>{QUESTIONS.length}</span>
-          </div>
-          <span className="quiz-percent">{progress}%</span>
-        </header>
-
-        <div className="progress-track" aria-label="答题进度">
-          <div className="progress-fill" style={{ width: `${((current + 1) / QUESTIONS.length) * 100}%` }} />
-        </div>
-
-        <section className="question-card" key={question.id}>
-          <div className="question-index"> QUESTION {String(question.id).padStart(2, '0')} </div>
-          <h2>{question.prompt}</h2>
-          <div className="options">
-            {question.options.map((option, index) => (
-              <button
-                key={index}
-                type="button"
-                className={`option-btn ${selected === index ? 'is-selected' : ''}`}
-                onClick={() => handleSelect(index)}
-                disabled={locked}
-              >
-                <span className="option-letter">{String.fromCharCode(65 + index)}</span>
-                <span className="option-label">{option.label}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <p className="quiz-hint">凭第一感觉选就好，没有标准答案</p>
+    <DesignCanvas>
+      <BrandHeader />
+      <button
+        type="button"
+        className="header-btn header-home"
+        aria-label="返回首页"
+        onClick={onHome}
+      >
+        ⌂
+      </button>
+      <div className="abs header-btn header-counter">
+        {currentIndex + 1} / {total}
       </div>
-    </main>
-  )
+
+      <div className="abs progress-track">
+        <div className="progress-fill" style={{ width: `${progressWidth}px` }} />
+      </div>
+
+      <div className="tilt-tag quiz-tag">你的水果人格是——</div>
+      <div className="abs quiz-question" key={question.id}>
+        {question.text}
+      </div>
+
+      <img
+        className="fruit-img"
+        src="/characters/strawberry.png"
+        alt="快闪酸甜草莓"
+        style={{ left: 286, top: 290, width: 89, height: 112 }}
+      />
+      <img
+        className="fruit-img"
+        src="/characters/avocado.png"
+        alt="跃跃欲试牛油果"
+        style={{ left: 4, top: 972, width: 137, height: 168 }}
+      />
+
+      {OPTIONS.map((option, index) => (
+        <button
+          key={option.key}
+          type="button"
+          className={`option-row ${selectedScore === option.score ? 'selected' : ''}`}
+          style={{ top: OPTION_TOPS[index] }}
+          onClick={() => onSelect(option.score)}
+          aria-pressed={selectedScore === option.score}
+        >
+          <span className="option-badge" style={{ background: OPTION_COLORS[index] }}>
+            {option.key}
+          </span>
+          <span className="option-label">{option.label}</span>
+        </button>
+      ))}
+
+      <button
+        type="button"
+        className="quiz-nav-btn quiz-prev-btn"
+        disabled={currentIndex === 0}
+        onClick={onPrev}
+      >
+        ‹ 上一题
+      </button>
+      <button type="button" className="quiz-nav-btn quiz-next-btn" onClick={onNext}>
+        {isLast ? '看结果 ›' : '下一题 ›'}
+      </button>
+
+      {missingAlert && (
+        <div className="abs toast" role="alert">
+          {missingAlert}
+        </div>
+      )}
+    </DesignCanvas>
+  );
 }

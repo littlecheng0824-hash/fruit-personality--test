@@ -1,137 +1,186 @@
-import { useRef, useState } from 'react'
-import { exportCardAsPng, shareResultCard } from '../lib/exportImage'
-import type { Evaluation } from '../lib/scoring'
-import type { DimensionKey } from '../types'
+import { useRef, useState } from 'react';
+import DesignCanvas, { BrandHeader } from './DesignCanvas';
+import { exportCardAsPng, shareResultCard } from '../lib/exportImage';
+import type { Evaluation } from '../types';
 
 interface ResultProps {
-  evaluation: Evaluation
-  nickname: string
-  onRestart: () => void
+  evaluation: Evaluation;
+  onRestart: () => void;
 }
 
-const BAR_LABELS: Record<DimensionKey, [string, string]> = {
-  social: ['安静自守', '热络联结'],
-  cognitive: ['条理务实', '脑洞发散'],
-  judgment: ['原则笃定', '共情柔软'],
-  rhythm: ['沉稳深耕', '即兴轻快'],
+function splitFruitName(name: string): [string, string] {
+  if (name.length <= 3) return [name, ''];
+  if (name.length === 4) return [name.slice(0, 2), name.slice(2)];
+  return [name.slice(0, 4), name.slice(4)];
 }
 
-export default function Result({ evaluation, nickname, onRestart }: ResultProps) {
-  const cardRef = useRef<HTMLDivElement>(null)
-  const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState('')
-  const { personality, dimensions } = evaluation
-
-  function filename() {
-    const suffix = nickname ? `-${nickname}` : ''
-    return `水果人格${suffix}-${personality.name}.png`
+function splitCatchphrase(text: string): [string, string] {
+  const match = text.match(/[！？，。！?]/);
+  if (match && match.index !== undefined && match.index >= 4) {
+    const at = match.index + 1;
+    return [text.slice(0, at), text.slice(at)];
   }
+  const half = Math.ceil(text.length / 2);
+  return [text.slice(0, half), text.slice(half)];
+}
+
+/** 按标点自然换行，完整保留原文，不截断 */
+function toLines(text: string, maxCharsPerLine: number): string[] {
+  const clean = text.replace(/\s+/g, '');
+  const lines: string[] = [];
+  let rest = clean;
+  while (rest.length > maxCharsPerLine) {
+    const window = rest.slice(0, maxCharsPerLine);
+    const lastPunct = Math.max(
+      window.lastIndexOf('，'),
+      window.lastIndexOf('。'),
+      window.lastIndexOf('；'),
+      window.lastIndexOf('、'),
+      window.lastIndexOf('！'),
+      window.lastIndexOf('？'),
+    );
+    const cut = lastPunct >= Math.floor(maxCharsPerLine * 0.5) ? lastPunct + 1 : maxCharsPerLine;
+    lines.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  if (rest) lines.push(rest);
+  return lines;
+}
+
+const INFO_ROWS = [
+  { label: '关键词', icon: '⚡', bg: '#FFE7A5', field: 'keywords' as const },
+  { label: '行为画像', icon: '★', bg: '#FFE1B8', field: 'behaviorProfile' as const },
+  { label: '性格共鸣', icon: '♣', bg: '#D9EBC2', field: 'resonance' as const },
+  { label: '暖心彩蛋', icon: '♥', bg: '#F8D5D5', field: 'warmEgg' as const },
+];
+
+const ROW_TOPS = [563, 635, 707, 779];
+
+export default function Result({ evaluation, onRestart }: ResultProps) {
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const { main } = evaluation;
+
+  const [titleLine1, titleLine2] = splitFruitName(main.fruitName);
+  const [catchLine1, catchLine2] = splitCatchphrase(main.catchphrase);
+  const filename = `水果人格-${main.fruitName}.png`;
+  const shareText = `我是「${main.fruitName}」· ${main.name}！你是哪一颗水果？`;
 
   async function handleSave() {
-    if (!cardRef.current || busy) return
-    setBusy(true)
-    setNotice('')
+    if (!canvasRef.current || busy) return;
+    setBusy(true);
+    setNotice('');
     try {
-      await exportCardAsPng(cardRef.current, filename())
-      setNotice('长图已保存，快去相册或下载文件夹看看～')
+      await exportCardAsPng(canvasRef.current, filename);
+      setNotice('长图已保存～');
     } catch {
-      setNotice('生成长图失败，可以试试截图保存这张卡片')
+      setNotice('生成长图失败，可以截图保存');
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   async function handleShare() {
-    if (!cardRef.current || busy) return
-    setBusy(true)
-    setNotice('')
+    if (!canvasRef.current || busy) return;
+    setBusy(true);
+    setNotice('');
     try {
-      const outcome = await shareResultCard(
-        cardRef.current,
-        filename(),
-        `我是「${personality.name}」· ${personality.title}！你是哪一颗水果？`,
-      )
-      setNotice(outcome === 'shared' ? '已调起分享～' : '当前设备不支持直接分享，长图已保存')
+      const outcome = await shareResultCard(canvasRef.current, filename, shareText);
+      setNotice(outcome === 'shared' ? '已调起分享～' : '长图已保存，可直接分享');
     } catch {
-      setNotice('分享中断了，可以直接保存长图再发')
+      setNotice('分享中断了，可直接保存长图');
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   return (
-    <main className="page result">
-      <div className="result-card" ref={cardRef}>
-        <div className="result-top" style={{ background: personality.softBg }}>
-          <div className="result-brand">FRUIT PERSONALITY TEST</div>
-          {nickname && <div className="result-nickname">{nickname} 的水果人格是</div>}
-          <div className="result-emoji" aria-hidden="true">{personality.emoji}</div>
-          <div className="result-name">{personality.name}</div>
-          <div className="result-title">{personality.title}</div>
-          <p className="result-tagline">「{personality.tagline}」</p>
-        </div>
+    <DesignCanvas canvasRef={canvasRef}>
+      <BrandHeader />
+      <button
+        type="button"
+        className="header-btn header-share"
+        aria-label="分享结果"
+        disabled={busy}
+        onClick={handleShare}
+      >
+        ↥
+      </button>
 
-        <div className="result-body">
-          <section className="result-section">
-            <h3>四维切片</h3>
-            <div className="dimension-list">
-              {dimensions.map((dim) => {
-                const [low, high] = BAR_LABELS[dim.key]
-                return (
-                  <div className="dimension-row" key={dim.key}>
-                    <div className="dimension-head">
-                      <span className="dimension-name">{dim.name}</span>
-                      <span className="dimension-label">{dim.label}</span>
-                    </div>
-                    <div className="dimension-track">
-                      <div className="dimension-fill" style={{ width: `${dim.percent}%`, background: personality.accent }} />
-                      <div className="dimension-dot" style={{ left: `${dim.percent}%`, background: personality.accent }} />
-                    </div>
-                    <div className="dimension-ends"><span>{low}</span><span>{high}</span></div>
-                  </div>
-                )
-              })}
-            </div>
-          </section>
+      <div className="tilt-tag result-tag">你的水果人格是——</div>
 
-          <section className="result-section">
-            <h3>关于这颗水果</h3>
-            <p className="result-desc">{personality.description}</p>
-          </section>
+      <img
+        className="fruit-img"
+        src={`/characters/${main.slug}.png`}
+        alt={main.fruitName}
+        style={{ left: 0, top: 160, width: 184, height: 220 }}
+      />
+      <img
+        className="fruit-img"
+        src={`/characters/${main.slug}.png`}
+        alt=""
+        style={{ left: 0, top: 1068, width: 82, height: 72 }}
+      />
 
-          <section className="result-section">
-            <h3>你的隐藏天赋</h3>
-            <ul className="strength-list">
-              {personality.strengths.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          </section>
+      <div className="abs result-title-line result-title-line-1">{titleLine1}</div>
+      {titleLine2 && <div className="abs result-title-line result-title-line-2">{titleLine2}</div>}
+      <div className="abs result-name-pill">{main.name}</div>
+      <div className="abs result-subtitle">{main.subtitle}</div>
 
-          <section className="egg-box" style={{ borderColor: personality.accent }}>
-            <div className="egg-label">🥳 暖心彩蛋</div>
-            <p>{personality.egg}</p>
-          </section>
-
-          <section className="pairing">
-            <span>推荐搭配</span>
-            <strong>{personality.matchFruit}</strong>
-          </section>
-
-          <div className="result-footer">水果人格测试 · 找到属于你的那一颗</div>
-        </div>
+      <div className="abs result-catchphrase">
+        <div>“ {catchLine1}</div>
+        <div>{catchLine2} ”</div>
       </div>
 
-      <div className="result-actions">
-        <button className="primary-btn" type="button" onClick={handleSave} disabled={busy}>
-          {busy ? '生成中…' : '保存结果长图'}
-        </button>
-        <button className="secondary-btn" type="button" onClick={handleShare} disabled={busy}>
-          分享给朋友
-        </button>
-        <button className="text-btn" type="button" onClick={onRestart} disabled={busy}>
-          再测一次
-        </button>
+      <div className="abs result-summary-pill">
+        {toLines(main.corePersonality, 22).map((line, i) => (
+          <div key={i}>{line}</div>
+        ))}
       </div>
-      {notice && <p className="notice" role="status">{notice}</p>}
-    </main>
-  )
+
+      {INFO_ROWS.map((row, index) => {
+        const raw = main[row.field];
+        const body = Array.isArray(raw) ? raw.slice(0, 2).join('；') : raw;
+        return (
+          <div className="result-info-row" key={row.label} style={{ top: ROW_TOPS[index] }}>
+            <span className="result-info-icon" style={{ background: row.bg }}>
+              {row.icon}
+            </span>
+            <span className="result-info-label">{row.label}</span>
+            <span className="result-info-body">{body}</span>
+          </div>
+        );
+      })}
+
+      <div className="abs result-quote-pill">
+        {toLines(main.piercingSummary, 20).map((line, i) => (
+          <div key={i}>{line}</div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        className="result-action-btn result-save-btn"
+        disabled={busy}
+        onClick={handleSave}
+      >
+        {busy ? '生成中…' : '↓ 保存分享图'}
+      </button>
+      <button
+        type="button"
+        className="result-action-btn result-restart-btn"
+        disabled={busy}
+        onClick={onRestart}
+      >
+        ⟳ 再测一次
+      </button>
+
+      {notice && (
+        <div className="abs toast" role="status" style={{ top: 1082, padding: '8px 14px', fontSize: 12 }}>
+          {notice}
+        </div>
+      )}
+    </DesignCanvas>
+  );
 }

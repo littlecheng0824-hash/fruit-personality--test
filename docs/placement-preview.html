@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>水果角色对位预览 · 定档核对（非业务代码）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #F4F1EA; font-family: 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif; color: #29243D; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { font-size: 13px; color: #5E586A; margin: 0 0 22px; }
+  .gallery { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .panel { width: 375px; }
+  .panel h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .panel h2 span { font-size: 12px; font-weight: 400; color: #7350C8; }
+  .canvas { position: relative; width: 375px; height: 1140px; overflow: hidden; border-radius: 16px; box-shadow: 0 8px 28px rgba(41,36,61,.12); background: #FFF9F0; }
+  .canvas > img.base { position: absolute; inset: 0; width: 375px; height: 1140px; display: block; }
+  .fruit { position: absolute; object-fit: contain; }
+  .star { position: absolute; line-height: 1; pointer-events: none; }
+  .legend { margin-top: 10px; font-size: 12px; line-height: 1.8; color: #5E586A; }
+  .legend b { color: #29243D; }
+</style>
+</head>
+<body>
+  <h1>水果角色对位预览</h1>
+  <p class="sub">按 design-spec.xlsx 的 375×1140 坐标把 16 型透明底角色放进最终 SVG 占位框 · 仅供定档核对</p>
+  <div class="gallery">
+    <div class="panel">
+      <h2>首页 <span>6 只 · 按原占位色/位置对位</span></h2>
+      <div class="canvas">
+        <img class="base" src="preview-assets/01_home_clean.svg" alt="首页视觉稿" />
+        <img class="fruit" src="preview-assets/banana.png"       style="left:183px;top:282px;width:174px;height:216px" alt="甜软香蕉" />
+        <img class="fruit" src="preview-assets/durian.png"       style="left:80px;top:420px;width:200px;height:265px" alt="带刺榴莲" />
+        <img class="fruit" src="preview-assets/avocado.png"      style="left:0px;top:398px;width:108px;height:150px" alt="跃跃欲试牛油果" />
+        <img class="fruit" src="preview-assets/strawberry.png"   style="left:76px;top:330px;width:99px;height:122px" alt="快闪酸甜草莓" />
+        <img class="fruit" src="preview-assets/raspberry.png"    style="left:6px;top:535px;width:135px;height:160px" alt="野生树莓" />
+        <img class="fruit" src="preview-assets/passionfruit.png" style="left:258px;top:520px;width:125px;height:158px" alt="皱皮甜心百香果" />
+        <img class="fruit" src="preview-assets/bergamot.png"     style="left:0px;top:248px;width:82px;height:100px" alt="脑洞分叉佛手柑" />
+        <img class="fruit" src="preview-assets/lychee.png"       style="left:155px;top:615px;width:95px;height:112px" alt="单飞荔枝" />
+        <img class="fruit" src="preview-assets/green-mango.png"  style="left:290px;top:444px;width:78px;height:96px" alt="自我催熟青芒（补位）" />
+        <span class="star" style="left:88px;top:244px;font-size:15px;color:#FFD84F">✦</span>
+        <span class="star" style="left:6px;top:228px;font-size:11px;color:#7350C8">✧</span>
+        <span class="star" style="left:84px;top:328px;font-size:11px;color:#7350C8">✦</span>
+        <span class="star" style="left:20px;top:356px;font-size:13px;color:#F7B844">◇</span>
+      </div>
+      <div class="legend">
+        中央主角 <b>带刺榴莲</b> · 右上 <b>甜软香蕉</b> · 左 <b>跃跃欲试牛油果</b> · 左上 <b>脑洞分叉佛手柑</b>（配小星星）<br/>
+        中左上 <b>快闪酸甜草莓</b> · 左下 <b>野生树莓</b> · 下中 <b>单飞荔枝</b> · 右下 <b>皱皮甜心百香果</b> · 右中补位 <b>自我催熟青芒</b>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>答题页 <span>2 只 · 示例对位</span></h2>
+      <div class="canvas">
+        <img class="base" src="preview-assets/02_quiz_clean.svg" alt="答题页视觉稿" />
+        <img class="fruit" src="preview-assets/strawberry.png" style="left:286px;top:290px;width:89px;height:112px" alt="快闪酸甜草莓" />
+        <img class="fruit" src="preview-assets/avocado.png"    style="left:4px;top:972px;width:137px;height:168px" alt="跃跃欲试牛油果" />
+      </div>
+      <div class="legend">
+        题干右下 <b>快闪酸甜草莓</b> · 底部左下 <b>跃跃欲试牛油果</b>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>结果页 <span>2 只 · 动态=主人格（示意：牛油果）</span></h2>
+      <div class="canvas">
+        <img class="base" src="preview-assets/03_result_clean.svg" alt="结果页视觉稿" />
+        <img class="fruit" src="preview-assets/avocado.png" style="left:0px;top:160px;width:184px;height:220px" alt="主人格主视觉" />
+        <img class="fruit" src="preview-assets/avocado.png" style="left:0px;top:1068px;width:82px;height:72px" alt="主人格底部装饰" />
+      </div>
+      <div class="legend">
+        主视觉 + 底部装饰均 <b>随测出的主人格切换</b>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
