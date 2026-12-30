@@ -633,14 +633,15 @@ button:focus-visible {
 }
 
 .result-subtitle {
-  left: 30px;
-  top: 244px;
-  width: 350px;
+  left: 198px;
+  top: 264px;
+  width: 138px;
   text-align: center;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 16px;
-  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: 0.2px;
+  color: #6f6588;
 }
 
 .result-catchphrase {
@@ -677,15 +678,15 @@ button:focus-visible {
   position: absolute;
   left: 16px;
   width: 343px;
-  height: 60px;
+  height: 64px;
+  padding: 0 12px 0 26px;
+  box-sizing: border-box;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .result-info-icon {
-  position: absolute;
-  left: 26px;
-  top: 0;
+  flex: 0 0 34px;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -698,24 +699,35 @@ button:focus-visible {
 }
 
 .result-info-label {
-  position: absolute;
-  left: 59px;
-  top: 7px;
-  font-size: 13px;
+  flex: 0 0 auto;
+  margin-left: 8px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--purple);
   white-space: nowrap;
 }
 
 .result-info-body {
-  position: absolute;
-  left: 174px;
-  top: 5px;
-  width: 165px;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 16px;
+  flex: 1;
+  margin-left: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
   color: var(--ink);
+}
+
+.toast {
+  left: 92px;
+  width: 196px;
+  box-sizing: border-box;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(126, 87, 216, 0.25);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(74, 55, 130, 0.1);
+  color: var(--purple);
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .result-quote-pill {

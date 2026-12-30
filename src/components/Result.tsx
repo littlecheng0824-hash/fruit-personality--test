@@ -57,7 +57,7 @@ const INFO_ROWS = [
   { label: '暖心彩蛋', icon: '♥', bg: '#F8D5D5', field: 'warmEgg' as const },
 ];
 
-const ROW_TOPS = [563, 635, 707, 779];
+const ROW_TOPS = [558, 632, 706, 780];
 
 export default function Result({
   evaluation,
@@ -75,6 +75,7 @@ export default function Result({
 
   const [titleLine1, titleLine2] = splitFruitName(main.fruitName);
   const [catchLine1, catchLine2] = splitCatchphrase(main.catchphrase);
+  const hasWarmEgg = Boolean(main.warmEgg && main.warmEgg.trim());
   const filename = `水果人格-${main.fruitName}.png`;
   const shareText = `我是「${main.fruitName}」· ${main.name}！你是哪一颗水果？`;
 
@@ -153,6 +154,7 @@ export default function Result({
       {INFO_ROWS.map((row, index) => {
         const raw = main[row.field];
         const body = Array.isArray(raw) ? raw.slice(0, 2).join('；') : raw;
+        if (!body || !body.trim()) return null;
         return (
           <div className="result-info-row" key={row.label} style={{ top: ROW_TOPS[index] }}>
             <span className="result-info-icon" style={{ background: row.bg }}>
@@ -164,7 +166,7 @@ export default function Result({
         );
       })}
 
-      <div className="abs result-quote-pill">
+      <div className="abs result-quote-pill" style={{ top: hasWarmEgg ? 866 : 792 }}>
         {toLines(main.piercingSummary, 20).map((line, i) => (
           <div key={i}>{line}</div>
         ))}
