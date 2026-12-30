@@ -129,3 +129,11 @@
 - 前端：本地 `src/lib/api.ts` 的 `API_BASE` 改为 `https://api.lilorange.cn`，`npm run build` 通过；部署 `dist/` 到 Cloudflare Pages 项目 `fruit-pass-h5`（部署 `289280f7.fruit-pass-h5.pages.dev`，35 文件），通过 CF API 绑定根域 `lilorange.cn`（Pages 域状态 active）。根域 CNAME 由用户在 CF 控制台手填（`@` → `fruit-pass-h5.pages.dev`，橙色云；本机 OAuth 凭证无 DNS 写权限）。
 - 生产端到端验证：CORS 预检 204 + ACAO `https://lilorange.cn`；`POST /api/status` → `POST /api/activate` → `POST /api/deduct` → `GET /api/result` 全通（result_id `fruit_ElJFg0azivRf4RItfuSAww`，used_count 1 / remaining 2）。QA 批次 `qa-prod-1230` 3 条已导入并标记发货，明文在 `~/fruit-pass-tokens/tokens-export-qa-prod-1230.txt`（0600），第 1 条已测、第 2/3 条全新。
 - 待办：QA 分发（手机直连体验复验）、正式卡密批次生成（此前计划 200 条）、前端/后端两处改动尚未 commit/push；题库重复（1/3/10、25/26、31/32、44/45）仍待产品决定。
+
+### 结果页视觉修复与正式域同步（2026-12-30 晚）
+- 用户手机实测反馈 3 点：① 副标题小字压主视觉水果且没美感；② 关键词/行为画像/性格共鸣/暖心彩蛋右侧文字对齐混乱、字号太小；③ 底部「3 次机会已用完」遮挡左下角小图标。
+- 修复（`src/index.css`、`src/components/Result.tsx`，提交 `aeb16a7`、`1e5117c`）：
+  - 副标题移至名称胶囊下方右侧 `left:194 top:264 width:152`，12px/19px 柔紫，避让主视觉、右上星星与中间星星，单行不孤字。
+  - 四行信息改为 flex 垂直居中对齐，正文 10→12px、标签 13→14px，行高 64、ROW_TOPS `[558,632,706,780]`；16 型 `warmEgg` 全为空占位，隐藏空行并让 quote-pill 动态上移至 792（有内容时 866）。
+  - 底部 `.toast` 改为中右 `left:92 width:196` 白底紫边小胶囊，避开左下角小水果。
+- 部署要点：Cloudflare Pages `fruit-pass-h5` 的 Production 槽位绑定 `master` 分支（不是 develop/production），需 `wrangler pages deploy dist --project-name fruit-pass-h5 --branch master`；wrangler OAuth 走代理会报 token 刷新失败，须 `env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY` 绕过代理。已验证 `https://lilorange.cn/` 资源 hash 更新且浏览器完整答题结果页布局正确。
