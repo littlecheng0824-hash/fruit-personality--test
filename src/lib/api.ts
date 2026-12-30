@@ -1,7 +1,7 @@
 import type { Evaluation } from '../types';
 
-/** staging 环境配置（Origin 白名单：https://localhost:5173 / https://127.0.0.1:5173） */
-export const API_BASE = 'https://fruit-pass-api-staging.littlecheng0824.workers.dev';
+/** production 环境配置（Origin 白名单：https://lilorange.cn） */
+export const API_BASE = 'https://api.lilorange.cn';
 export const APP_ID = 'fruit_v1';
 
 export type LinkStatus = 'not_delivered' | 'unused' | 'active' | 'expired';

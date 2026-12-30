@@ -103,8 +103,29 @@
 - 浏览器实测公网链接完整流程：status → activate（地址栏仅删 `t`、保留 `sharecode`）→ 48 题 → deduct → 结果页 → 刷新凭 `result_id` 回看；token 仅在 POST body、控制台无明文。
 - 剩余网络限制：staging API 仍为 `*.workers.dev`（大陆直连不通），手机端需代理才能跑 token 流程；明天绑自有 `.cn` 域名后把 `API_BASE` 切过去即可全端直连。测试 token 批次 `fe-demo1` 已重置回未使用。
 
+### 20:35 收工状态（用户去吃饭，暂停）
+
+- 用户反馈公网链接一直「正在校验链接」点不进去 → 根因是浏览器到 staging API 的请求挂起且前端无超时兜底。已给 `src/lib/api.ts` 的 `request()` 加 `AbortController` 12s 超时，文案改为「连接服务超时，请确认网络代理已开启后重试」，提交 `ea685c8`。
+- 同步公网时第一次发布失败（`SITES_SANDBOX_UNAVAILABLE`，发布环境连接中断），用户要求重发后第二次成功，但**链接变更**：
+  - 新地址（以后使用）：`https://3000-zco3uegfy6kecrpj5kttcjdgwbsnyytjt6yyiagx.ap-johorbahru.agentos-app.space/`（无 sharecode）
+  - 旧地址 `https://wbapp-0bma1bycjqiu78v3d3yy8r.app.workbuddy.cc/?sharecode=PQF2CUO6JH` 仍能打开但不再更新，不可恢复；若需保住旧地址只能从应用列表重建应用
+  - 新域名已加 staging 白名单，CORS 预检 `204` + ACAO 正确；页面已确认是含 12s 超时修复的新版 `index-Z-pO-inG.js`
+  - 本次发布未同步云端记录，应用列表可能暂时看不到，再发一次通常恢复
+- 最新测试链接（token 3 次全新）：`https://3000-zco3uegfy6kecrpj5kttcjdgwbsnyytjt6yyiagx.ap-johorbahru.agentos-app.space/?t=-D2euRxHQAmUA3EUia2npA`
+- 与用户对齐的认知：手机在同 WiFi 下也不能自动连后端，须在手机 WiFi 手动设代理指向电脑 `192.168.1.4:7890` 且电脑代理软件开「允许局域网连接」；不走代理则停留「正在校验链接」。不带 token 打开新公网链接，手机任意网络可直接玩纯前端三页。
+- 本地 `develop` HEAD `ea685c8`（另有 `934a152` revert 局域网配置、`032a093` 保留 sharecode、`8aaeed8` gitignore），**均未 push**；本地 vite https 服务仍监听 `127.0.0.1:5173`。
+- 明天待办：申请 `.cn` 域名 → 后端绑自有 API 域名 → 前端改 `API_BASE` 并把新前端域名加白名单 → 手机全端直连复验；QA 分发；题库重复（1/3/10、25/26、31/32、44/45）等产品决定。
+
 ## 本机环境与 Git 配置（保留）
 
 - macOS；Git 2.39.2；VS Code 已装；`.gitignore` 已忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`、`.certs/`
 - `credential.helper = osxkeychain`；`code` 不在 PATH；`gh` 未安装；SSH key 未生成（HTTPS 凭证已够用）
 - 分支策略图：`BRANCHING_WORKFLOW.html`
+
+## 自有域名与 production 全链路上线（2026-12-30）
+
+- 域名 `lilorange.cn` 已在阿里云 ¥30/首年注册（信息模板实名 + 关禁止更新锁 + NS 改 `courtney.ns.cloudflare.com` / `keanu.ns.cloudflare.com`，CF 已 Active）。
+- 后端（`fruit-pass-api` 仓库）：`wrangler.toml` `[env.production]` 加 `routes = [{ pattern = "api.lilorange.cn", custom_domain = true }]`；`npx wrangler deploy --env production`（版本 `a9e870e3-7e0b-4e93-87c0-64f15cb605c4`），`https://api.lilorange.cn/__health` 200。production D1 建 app `fruit_v1`（slug `fruit`，origins `["https://lilorange.cn"]`，16 个水果 slug，schema_version 1）。
+- 前端：本地 `src/lib/api.ts` 的 `API_BASE` 改为 `https://api.lilorange.cn`，`npm run build` 通过；部署 `dist/` 到 Cloudflare Pages 项目 `fruit-pass-h5`（部署 `289280f7.fruit-pass-h5.pages.dev`，35 文件），通过 CF API 绑定根域 `lilorange.cn`（Pages 域状态 active）。根域 CNAME 由用户在 CF 控制台手填（`@` → `fruit-pass-h5.pages.dev`，橙色云；本机 OAuth 凭证无 DNS 写权限）。
+- 生产端到端验证：CORS 预检 204 + ACAO `https://lilorange.cn`；`POST /api/status` → `POST /api/activate` → `POST /api/deduct` → `GET /api/result` 全通（result_id `fruit_ElJFg0azivRf4RItfuSAww`，used_count 1 / remaining 2）。QA 批次 `qa-prod-1230` 3 条已导入并标记发货，明文在 `~/fruit-pass-tokens/tokens-export-qa-prod-1230.txt`（0600），第 1 条已测、第 2/3 条全新。
+- 待办：QA 分发（手机直连体验复验）、正式卡密批次生成（此前计划 200 条）、前端/后端两处改动尚未 commit/push；题库重复（1/3/10、25/26、31/32、44/45）仍待产品决定。
