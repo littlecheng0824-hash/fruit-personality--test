@@ -9,6 +9,7 @@ export type LinkStatus = 'not_delivered' | 'unused' | 'active' | 'expired';
 export interface StatusResponse {
   status: LinkStatus;
   used_count: number;
+  max_uses: number;
   remaining: number;
   delivered_at: number | null;
   first_open_at: number | null;
@@ -19,6 +20,7 @@ export interface StatusResponse {
 export interface ActivateResponse {
   status: 'active';
   used_count: number;
+  max_uses: number;
   remaining: number;
   expires_at: number | null;
   session_id: string;
@@ -28,9 +30,15 @@ export interface ActivateResponse {
 export interface DeductResponse {
   result_id: string;
   used_count: number;
+  max_uses: number;
   remaining: number;
   expires_at: number | null;
   recovered: boolean;
+}
+
+/** 额度用尽错误体不含 max_uses，文案不写死次数；告知具体额度时用 status 返回的 max_uses */
+export function quotaExhaustedCopy(maxUses?: number): string {
+  return maxUses && maxUses > 0 ? `本链接 ${maxUses} 次机会已用完` : '本链接的使用次数已用完';
 }
 
 export interface PayloadV1 {
@@ -92,7 +100,7 @@ const ERROR_COPY: Record<string, string> = {
   ORIGIN_NOT_ALLOWED: '当前访问地址未授权，请联系工作人员',
   APP_DISABLED: '测试已暂停开放',
   NOT_FOUND: '链接不存在，请确认来源',
-  QUOTA_EXHAUSTED: '本链接 3 次机会已用完',
+  QUOTA_EXHAUSTED: quotaExhaustedCopy(),
   EXPIRED: '链接已过期，请获取新链接',
   NOT_ACTIVATED: '链接尚未激活，请重新打开链接',
   PAYLOAD_CONFLICT: '本次测试状态冲突，请重新开始',

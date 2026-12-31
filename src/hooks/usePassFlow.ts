@@ -8,6 +8,7 @@ import {
   postActivate,
   postDeduct,
   postStatus,
+  quotaExhaustedCopy,
   readTokenFromUrl,
   type LinkStatus,
   type PayloadV1,
@@ -53,10 +54,10 @@ function payloadToEvaluation(payload: PayloadV1): Evaluation {
   };
 }
 
-function statusNotice(status: LinkStatus, usedCount: number): string | null {
+function statusNotice(status: LinkStatus, usedCount: number, maxUses: number): string | null {
   if (status === 'not_delivered') return '链接尚未发货，请稍后再试';
   if (status === 'expired') {
-    return usedCount >= 3 ? '本链接 3 次机会已用完' : '链接已过期，请获取新链接';
+    return usedCount >= maxUses ? quotaExhaustedCopy(maxUses) : '链接已过期，请获取新链接';
   }
   return null;
 }
@@ -89,7 +90,7 @@ export function usePassFlow() {
       postStatus(t)
         .then((res) => {
           setLinkStatus(res.status);
-          const msg = statusNotice(res.status, res.used_count);
+          const msg = statusNotice(res.status, res.used_count, res.max_uses);
           if (msg) setNotice(msg);
         })
         .catch((err: unknown) => {
@@ -122,13 +123,13 @@ export function usePassFlow() {
     }
   }, []);
 
-  /** 激活过期时区分「3 次用尽」与「自然过期」，避免误报 */
+  /** 激活过期时区分「额度用尽」与「自然过期」，避免误报；额度按后端 max_uses 判定 */
   const activationErrorMessage = useCallback(async (err: unknown): Promise<string> => {
     const fallback = err instanceof Error ? err.message : '激活失败，请稍后重试';
     if (err instanceof ApiError && err.code === 'EXPIRED' && tokenRef.current) {
       try {
         const res = await postStatus(tokenRef.current);
-        if (res.used_count >= 3) return '本链接 3 次机会已用完';
+        if (res.used_count >= res.max_uses) return quotaExhaustedCopy(res.max_uses);
       } catch {
         // 查询失败时保持默认文案
       }
