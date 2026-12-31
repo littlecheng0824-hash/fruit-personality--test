@@ -137,3 +137,27 @@
   - 四行信息改为 flex 垂直居中对齐，正文 10→12px、标签 13→14px，行高 64、ROW_TOPS `[558,632,706,780]`；16 型 `warmEgg` 全为空占位，隐藏空行并让 quote-pill 动态上移至 792（有内容时 866）。
   - 底部 `.toast` 改为中右 `left:92 width:196` 白底紫边小胶囊，避开左下角小水果。
 - 部署要点：Cloudflare Pages `fruit-pass-h5` 的 Production 槽位绑定 `master` 分支（不是 develop/production），需 `wrangler pages deploy dist --project-name fruit-pass-h5 --branch master`；wrangler OAuth 走代理会报 token 刷新失败，须 `env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY` 绕过代理。已验证 `https://lilorange.cn/` 资源 hash 更新且浏览器完整答题结果页布局正确。
+
+### 对接后端 0002 动态额度（2026-12-31 晚）
+- 背景：后端 19:31 排查「QA 用生产链接只有 3 次」→ production 应用 0002 迁移并部署（`7fd5bdde`），`qa-prod-1230` 3 条重置为 `max_uses=1000`；`status`/`activate`/`deduct` 均新增 `max_uses` 字段，文档要求前端不要写死次数。
+- 前端改动（`src/lib/api.ts`、`src/hooks/usePassFlow.ts`，提交 `927c246`，已部署正式域）：三个响应类型加 `max_uses`；`QUOTA_EXHAUSTED` 用中性文案「本链接的使用次数已用完」（错误体不含 max_uses）；`statusNotice` 与 `activationErrorMessage` 改为按 `used_count >= max_uses` 判定并动态显示「本链接 N 次机会已用完」。
+- 生产 QA 链接浏览器全链路复验通过：status → activate（地址栏清 `t`）→ 48 题 → deduct → 结果页 → 刷新凭 `result_id` 回看；6 条请求中 token 仅出现在 status/activate 的 POST body、控制台无明文。
+- 待办：首页「一屏可见开始按钮」提案（已出对照截图）待用户拍板后落地；开卖前后端作废 `qa-prod-1230` 批次；题库重复仍待产品决定。
+
+## 后端测试链接额度 3 → 1000（2026-12-30 晚）
+
+- 需求：用户要求预发布测试环境链接可测 1000 次（原 3 次用完就要重置）。实现方式：**按 token 配置额度**，不是改产品规则——`migrations/0002_quota_override.sql` 新增 `tokens.max_uses`（默认 3、范围 1~1000，`CHECK used_count <= max_uses`），重建 `tokens`/`deduct_log` 把 CHECK 上限放宽到 1000；`token-state/activate/status/deduct/cron/CLI` 全部按 `max_uses` 计算；`status`/`activate`/`deduct` 响应新增 `max_uses` 字段，`remaining = max_uses - used_count`。
+- 安全边界：**正式 production 仍固定 3 次**（CLI 在 `--target production` 拒绝 `--quota > 3`，DB 默认 3）；72h 规则对所有 token 不变；1000 次只在 staging 测试库。
+- staging：已应用 0002 迁移（116 tokens 保留、`PRAGMA foreign_key_check` 空）、部署 Worker 版本 `8b6a5c0d-0783-4c75-8cf7-38b078fa1884`；`qa-demo1`(5)、`fe-demo1`(3)、`tmy8layil`(2)、`tmy8lbk7k`(2) 共 12 条已设 `max_uses=1000`。`staging:mint` 默认额度改为 1000（`--quota` 可调）；`staging:reset-token` 保留原额度并支持 `--quota`。
+- 验证：单测 49/49；本地集成 48/48 + 1 skipped（新增 Q1000-CLI / Q1000-STATUS / Q1000-DEDUCT：`--quota 1000` 落库、连续 5 次扣次成功 remaining 995 且状态仍 active）；staging 真实链接 `status` 返回 `max_uses:1000, remaining:1000`，新链接 5 次扣次 200/remaining 995；`staging-demo` 15/15 通过（默认 3 次的正式规则路径未被破坏）。
+- 重要部署顺序：production D1 目前只有 `0001`、线上仍是旧 Worker 代码；**下次部署 production 前必须先 `npm run db:migrate:prod` 应用 0002，再 `wrangler deploy --env production`**，否则新代码查 `max_uses` 会报错。
+- 前端提醒：`src/hooks/usePassFlow.ts`、`src/lib/api.ts` 仍写死「3 次机会已用完」文案（不影响 staging 1000 次测试；实际用尽时提示会写成 3 次），前端文档已要求按 `remaining`/`max_uses` 动态，待前端窗口顺手改。
+- 后端提交 `84ff0d8`（develop 已 push）；文档同步 `fruit-pass-api/README.md`、`HANDOFF.md`、`docs/frontend-integration-staging.md`、`docs/owner-runbook.md`、`docs/manual-check-staging.md`。
+
+## QA 测试链接“还是 3 次失效”排查与修复（2026-12-31 晚）
+
+- 原因：QA 测的是 `https://lilorange.cn/?t=...` 的 3 条链接（batch `qa-prod-1230`，12-30 17:58 生成，存在 **production** D1），前端 `src/lib/api.ts` 硬编码 `API_BASE='https://api.lilorange.cn'`；production 当时仍是旧 Worker 代码 + 仅 `0001` 迁移，固定 3 次。前一天改成 1000 的是 staging 库的 `qa-demo1`/`fe-demo1` 等（链接是 `localhost:5173`），所以正式域名链接没生效。
+- 处理：先 `wrangler d1 export` 备份 production 到 `~/fruit-pass-tokens/backup/prod-before-0002-20261231.sql`（0600）；`db:migrate:prod` 应用 `0002_quota_override.sql`；`wrangler deploy --env production` 部署新代码，版本 `7fd5bdde-84a8-4106-866c-dc148f5ab9f4`；把 `qa-prod-1230` 3 条清空测试数据、重置为 `unused/0`、`max_uses=1000`（写 `config_audit`）。
+- 验证：3 条 `status` 均 `max_uses:1000, remaining:1000, status:unused`；token#1 连续扣 5 次全部 200（used 1→5、remaining 995、状态 active），之后重置回 0；默认 3 次规则未变（新批次默认 `max_uses=3`，CLI `--target production` 拒绝 `--quota>3`）。
+- 提醒：`qa-prod-1230` 3 条是正式库里的测试链接，**开卖前必须作废**：`node dist/cli.mjs tokens:revoke --batch qa-prod-1230 --target production` 并清理测试数据。明文在 `~/fruit-pass-tokens/tokens-export-qa-prod-1230.txt`（0600）。
+- 文档：`fruit-pass-api/README.md`、`HANDOFF.md`、`docs/owner-runbook.md`、`docs/frontend-integration-staging.md` 已同步。
