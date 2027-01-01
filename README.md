@@ -11,3 +11,9 @@
 - React
 - TypeScript
 - Vite
+
+### 🔗 本地联调（staging 后端）
+- 运行 `npm run dev` 启动 `https://localhost:5173`（本地自签证书首次访问需点「高级 → 继续前往」）。
+- 带测试 token 的链接形如 `https://localhost:5173/?t=<token>`；token 仅用于激活，点「开始测试」后地址栏会自动清除 `?t=`。
+- 不带 `?t=` 打开时为纯本地演示模式，可直接体验三页与分享图。
+- staging 接口与 payload 契约见后端仓库 `docs/frontend-integration-staging.md`。

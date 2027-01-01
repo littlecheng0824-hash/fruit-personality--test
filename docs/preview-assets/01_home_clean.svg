@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="375" height="1140" viewBox="0 0 375 1140">
+<title>水果人格测试｜首页</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF9F0"/><stop offset="1" stop-color="#FFF3DF"/></linearGradient></defs>
+<g id="01-background" data-layer="editable">
+<rect x="0" y="0" width="375" height="1140" rx="0" fill="url(#bg)" stroke="none" stroke-width="1" />
+</g>
+<g id="02-decorations" data-layer="editable">
+<circle cx="12" cy="215" r="25" fill="#F9D9D5" stroke="none" stroke-width="1"/>
+<circle cx="370" cy="690" r="34" fill="#FFE37A" stroke="none" stroke-width="1"/>
+<path d="M0 1080 Q38 1035 82 1085 Q110 1120 52 1140 L0 1140Z" fill="#FFD84F"/>
+<path d="M285 1140 Q310 1084 375 1096 L375 1140Z" fill="#E9DDFB"/>
+<path d="M0 1000 Q24 970 54 990 Q45 1022 0 1034Z" fill="#B9D98A"/>
+<path d="M45 300 L47.5 307.5 L55 310 L47.5 312.5 L45 320 L42.5 312.5 L35 310 L42.5 307.5Z" fill="#FFD84F"/>
+<path d="M235 322 L237.0 328.0 L243 330 L237.0 332.0 L235 338 L233.0 332.0 L227 330 L233.0 328.0Z" fill="#FFD84F"/>
+<path d="M345 243 L346.75 248.25 L352 250 L346.75 251.75 L345 257 L343.25 251.75 L338 250 L343.25 248.25Z" fill="#FFD84F"/>
+<path d="M35 753 L36.75 758.25 L42 760 L36.75 761.75 L35 767 L33.25 761.75 L28 760 L33.25 758.25Z" fill="#FFD84F"/>
+</g>
+<g id="03-header" data-layer="editable">
+<circle cx="28" cy="36" r="12" fill="#F7B844" stroke="none" stroke-width="1"/>
+<circle cx="24" cy="33" r="8" fill="#9BD56E" stroke="none" stroke-width="1"/>
+<text x="50" y="42" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="16" font-weight="800" fill="#29243D" text-anchor="start" >水果人格</text>
+<text x="340" y="42" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="22" font-weight="500" fill="#29243D" text-anchor="middle" >☰</text>
+</g>
+<g id="04-text-content" data-layer="editable">
+<text x="187" y="178" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="48" font-weight="900" fill="#7350C8" text-anchor="middle" >水果人格</text>
+<text x="187" y="221" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="18" font-weight="700" fill="#29243D" text-anchor="middle" >16 种水果 · 16 种生活</text>
+<path d="M190 230 Q230 224 275 230" stroke="#FFD84F" stroke-width="3" fill="none"/>
+<text x="187" y="760" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="21" font-weight="800" fill="#29243D" text-anchor="middle" >测测你的</text>
+<text x="187" y="794" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="21" font-weight="800" fill="#29243D" text-anchor="middle" >水果人格 →</text>
+</g><g id="05-buttons" data-layer="editable">
+<rect x="25" y="835" width="325" height="82" rx="41" fill="#FFD84F" stroke="none" stroke-width="1" />
+<text x="187" y="886" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="24" font-weight="800" fill="#29243D" text-anchor="middle" >开始测试 ›</text>
+</g><g id="06-footer" data-layer="editable">
+<text x="187" y="965" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="500" fill="#5E586A" text-anchor="middle" >◇ 原创题型    ♙ 无需注册    ⓘ 结果仅供娱乐</text>
+</g>
+</svg>

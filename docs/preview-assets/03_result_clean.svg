@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="375" height="1140" viewBox="0 0 375 1140">
+<title>水果人格测试｜结果页</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF9F0"/><stop offset="1" stop-color="#FFF3DF"/></linearGradient></defs>
+<g id="01-background" data-layer="editable">
+<rect x="0" y="0" width="375" height="1140" rx="0" fill="url(#bg)" stroke="none" stroke-width="1" />
+</g>
+<g id="02-decorations" data-layer="editable">
+<circle cx="12" cy="215" r="25" fill="#F9D9D5" stroke="none" stroke-width="1"/>
+<circle cx="370" cy="690" r="34" fill="#FFE37A" stroke="none" stroke-width="1"/>
+<path d="M0 1080 Q38 1035 82 1085 Q110 1120 52 1140 L0 1140Z" fill="#FFD84F"/>
+<path d="M285 1140 Q310 1084 375 1096 L375 1140Z" fill="#E9DDFB"/>
+<path d="M0 1000 Q24 970 54 990 Q45 1022 0 1034Z" fill="#B9D98A"/>
+<path d="M45 300 L47.5 307.5 L55 310 L47.5 312.5 L45 320 L42.5 312.5 L35 310 L42.5 307.5Z" fill="#FFD84F"/>
+<path d="M235 322 L237.0 328.0 L243 330 L237.0 332.0 L235 338 L233.0 332.0 L227 330 L233.0 328.0Z" fill="#FFD84F"/>
+<path d="M345 243 L346.75 248.25 L352 250 L346.75 251.75 L345 257 L343.25 251.75 L338 250 L343.25 248.25Z" fill="#FFD84F"/>
+<path d="M35 753 L36.75 758.25 L42 760 L36.75 761.75 L35 767 L33.25 761.75 L28 760 L33.25 758.25Z" fill="#FFD84F"/>
+</g>
+<g id="03-header" data-layer="editable">
+<circle cx="28" cy="36" r="12" fill="#F7B844" stroke="none" stroke-width="1"/>
+<circle cx="24" cy="33" r="8" fill="#9BD56E" stroke="none" stroke-width="1"/>
+<text x="50" y="42" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="16" font-weight="800" fill="#29243D" text-anchor="start" >水果人格</text>
+<circle cx="344" cy="35" r="22" fill="#7350C8" stroke="none" stroke-width="1"/>
+<text x="344" y="42" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle" >↥</text>
+</g>
+<g id="04-text-content" data-layer="editable">
+<rect x="18" y="72" width="174" height="37" rx="9" fill="#FFD84F" stroke="none" stroke-width="1" transform="rotate(-4 105 90)"/>
+<text x="31" y="96" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="800" fill="#29243D" text-anchor="start" >你的水果人格是——</text>
+<text x="190" y="152" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="31" font-weight="900" fill="#7350C8" text-anchor="middle" >跃跃欲试</text>
+<text x="190" y="188" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="34" font-weight="900" fill="#7350C8" text-anchor="middle" >牛油果</text>
+<rect x="205" y="205" width="116" height="31" rx="16" fill="#EEE7F6" stroke="none" stroke-width="1" />
+<text x="263" y="226" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="800" fill="#29243D" text-anchor="middle" >人菜瘾大</text>
+<text x="205" y="260" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="700" fill="#29243D" text-anchor="middle" >实力还在新手村，野心已登神</text>
+<text x="190" y="390" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="800" fill="#29243D" text-anchor="middle" >“ 我感觉我快熟了！</text>
+<text x="190" y="420" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="800" fill="#29243D" text-anchor="middle" >要不现在就试试？ ”</text>
+<rect x="16" y="450" width="343" height="67" rx="34" fill="#E9DDFB" stroke="none" stroke-width="1" />
+<text x="187" y="477" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" fill="#29243D" text-anchor="middle" >你不是不知道自己几斤几两，</text>
+<text x="187" y="499" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="700" fill="#29243D" text-anchor="middle" >你只是觉得这点重量不足以限制你的野心。</text>
+<circle cx="42" cy="581" r="17" fill="#FFE7A5" stroke="none" stroke-width="1"/>
+<text x="42" y="587" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800" fill="#7350C8" text-anchor="middle" >⚡</text>
+<text x="75" y="578" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="800" fill="#7350C8" text-anchor="start" >你的行动派特征</text>
+<text x="190" y="577" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >好奇心旺盛，喜欢尝试新事物，</text>
+<text x="190" y="593" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >常常还没准备好就先行动了。</text>
+<circle cx="42" cy="653" r="17" fill="#FFE1B8" stroke="none" stroke-width="1"/>
+<text x="42" y="659" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800" fill="#7350C8" text-anchor="middle" >★</text>
+<text x="75" y="650" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="800" fill="#7350C8" text-anchor="start" >你身上的反差</text>
+<text x="190" y="649" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >想拥有很多可能性，</text>
+<text x="190" y="665" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >却又因为不断切换而难以坚持。</text>
+<circle cx="42" cy="725" r="17" fill="#D9EBC2" stroke="none" stroke-width="1"/>
+<text x="42" y="731" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800" fill="#7350C8" text-anchor="middle" >♣</text>
+<text x="75" y="722" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="800" fill="#7350C8" text-anchor="start" >给自己的小提醒</text>
+<text x="190" y="721" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >选一个真正想做的事，</text>
+<text x="190" y="737" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >给它足够的时间。</text>
+<circle cx="42" cy="797" r="17" fill="#F8D5D5" stroke="none" stroke-width="1"/>
+<text x="42" y="803" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800" fill="#7350C8" text-anchor="middle" >♥</text>
+<text x="75" y="794" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="800" fill="#7350C8" text-anchor="start" >暖心彩蛋</text>
+<text x="190" y="793" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >你不是三分钟热度，而是</text>
+<text x="190" y="809" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="500" fill="#29243D" text-anchor="start" >永远对世界保持好奇的探索家。</text>
+<rect x="16" y="866" width="343" height="75" rx="36" fill="#E9DDFB" stroke="none" stroke-width="1" />
+<text x="187" y="895" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="800" fill="#7350C8" text-anchor="middle" >你的人生不是没有方向，</text>
+<text x="187" y="918" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="800" fill="#7350C8" text-anchor="middle" >是每隔三天就出现一个新方向。♥</text>
+</g><g id="05-buttons" data-layer="editable">
+<rect x="75" y="958" width="245" height="48" rx="24" fill="#FFD84F" stroke="none" stroke-width="1" />
+<text x="197" y="988" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="16" font-weight="800" fill="#29243D" text-anchor="middle" >↓ 保存分享图</text>
+<rect x="75" y="1015" width="245" height="48" rx="24" fill="#FFFFFF" stroke="#7350C8" stroke-width="1.2" />
+<text x="197" y="1045" font-family="Arial, 'Noto Sans CJK SC', sans-serif" font-size="16" font-weight="800" fill="#7350C8" text-anchor="middle" >⟳ 再测一次</text>
+</g>
+</svg>
