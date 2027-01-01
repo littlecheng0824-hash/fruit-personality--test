@@ -116,6 +116,14 @@
 - 本地 `develop` HEAD `ea685c8`（另有 `934a152` revert 局域网配置、`032a093` 保留 sharecode、`8aaeed8` gitignore），**均未 push**；本地 vite https 服务仍监听 `127.0.0.1:5173`。
 - 明天待办：申请 `.cn` 域名 → 后端绑自有 API 域名 → 前端改 `API_BASE` 并把新前端域名加白名单 → 手机全端直连复验；QA 分发；题库重复（1/3/10、25/26、31/32、44/45）等产品决定。
 
+## 测试窗口：第 1 轮验收测试完成（2027-01-01）
+
+- 新增 `ACCEPTANCE.md`（验收基准，依据 Vibe Coding 规范 V1.0）与 `TEST-REPORT.md`（测试记录）。测试范围：后端接口真实调用 + 前端真实浏览器全链路，环境为正式域 `lilorange.cn` / `api.lilorange.cn`。
+- 结论：**后端 T01–T19 通过（0 阻断问题）**；T12 并发防超卖实测「额度仅剩 1、6 路并发 → 恰好 1 路成功」；前端全链路/刷新回看/再测一次/演示模式/响应式 320–1280 全通过；算分结果与本地 evaluateAnswers 独立核对一致；平分判定触发 priority 级且逻辑正确。
+- **待产品拍板 Q1**：`src/data/scoring-matrix.ts` 的 `FIXED_PRIORITY` 与官方合并表「编号 01→16」顺序不一致（全维度平分时可能违反「FRUIT_01→16」定档规则；实测案例结果恰好相同）。位置 `scoring-matrix.ts` 第 327 行起。
+- 测试数据已清理：token#2/#3 重置回 `unused/0/max_uses=1000` 并写 config_audit；token#1 未触碰。**开卖前必须 `tokens:revoke --batch qa-prod-1230 --target production`**。
+- 观察项：用尽 token 的 status `expires_at:null`；限流为单实例近似（V-3），320 连发未触发 429，均记录在 TEST-REPORT.md。
+
 ## 本机环境与 Git 配置（保留）
 
 - macOS；Git 2.39.2；VS Code 已装；`.gitignore` 已忽略 `.DS_Store`、`.env*`、`node_modules/`、`dist/`、`build/`、`.workbuddy-ai/`、`.certs/`
